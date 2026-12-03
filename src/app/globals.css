@@ -2043,7 +2043,6 @@ a.meal-card:focus-visible {
   font-family: var(--display);
   font-weight: 700;
   font-size: 19px;
-  text-transform: uppercase;
 }
 .meal-foods {
   display: grid;
