@@ -28,32 +28,19 @@ export function FoodTiles({ foods }: { foods: Food[] }) {
   }
   return (
     <>
-      <div className="food-grid">
-        {foods.map((food) => (
-          <article key={food.id} className="food-tile">
-            <div className={`food-art ${food.colour}`} aria-hidden="true">
-              <FoodArt id={food.id} />
-            </div>
-            <h3>{food.filipinoName}</h3>
-            <p>{food.englishName}</p>
-            <span className="food-colour">
-              <i className={`mini-dot ${food.colour}`} />
-              {colourLabels[food.colour]}
-            </span>
-            <div className="preference-controls">
+      <ul className="dishes">
+        {foods.map((food, index) => (
+          <li
+            key={food.id}
+            className="dish"
+            style={{ animationDelay: `${Math.min(index, 11) * 35}ms` }}
+          >
+            <div className={`dish-plate ${food.colour}`}>
+              <span className="dish-well" aria-hidden="true">
+                <FoodArt id={food.id} />
+              </span>
               <button
-                disabled={busy}
-                aria-label={`Like ${food.filipinoName}`}
-                aria-pressed={food.preference === "liked"}
-                onClick={() => prefer(food, "liked")}
-              >
-                <Doodle
-                  name={food.preference === "liked" ? "heart-filled" : "heart"}
-                  size={24}
-                />
-                <span>Like</span>
-              </button>
-              <button
+                className="dish-dislike"
                 disabled={busy}
                 aria-label={`Dislike ${food.filipinoName}`}
                 aria-pressed={food.preference === "disliked"}
@@ -68,10 +55,25 @@ export function FoodTiles({ foods }: { foods: Food[] }) {
                   size={24}
                 />
               </button>
+              <button
+                className="dish-like"
+                disabled={busy}
+                aria-label={`Like ${food.filipinoName}`}
+                aria-pressed={food.preference === "liked"}
+                onClick={() => prefer(food, "liked")}
+              >
+                <Doodle
+                  name={food.preference === "liked" ? "heart-filled" : "heart"}
+                  size={26}
+                />
+              </button>
             </div>
-          </article>
+            <h3>{food.filipinoName}</h3>
+            <p>{food.englishName}</p>
+            <small>{colourLabels[food.colour]}</small>
+          </li>
         ))}
-      </div>
+      </ul>
       <p className="form-message" role="status">
         {message}
       </p>
