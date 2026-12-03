@@ -189,6 +189,7 @@ export const entries = mysqlTable(
       "lunch",
       "dinner",
       "snack",
+      "other",
     ]).notNull(),
     eatenAt: timestamp("eaten_at", { fsp: 3 }).notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -227,6 +228,30 @@ export const entryRecipes = mysqlTable(
       .references(() => recipes.id, { onDelete: "restrict" }),
   },
   (t) => [primaryKey({ columns: [t.entryId, t.recipeId] })],
+);
+export const reminders = mysqlTable(
+  "reminders",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    userId: varchar("user_id", { length: 36 })
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 160 }).notNull(),
+    mealType: mysqlEnum("meal_type", [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack",
+      "other",
+    ]).notNull(),
+    startsAt: timestamp("starts_at", { fsp: 3 }).notNull(),
+    repeat: mysqlEnum("repeat_every", ["none", "daily", "weekly", "monthly"])
+      .notNull()
+      .default("none"),
+    alertMinutes: int("alert_minutes"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("reminders_user_start_idx").on(t.userId, t.startsAt)],
 );
 export const posts = mysqlTable(
   "posts",

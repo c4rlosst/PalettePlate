@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Camera, Pencil } from "lucide-react";
+import { Camera } from "lucide-react";
+import { Doodle } from "@/components/doodle";
 import { Shell } from "@/components/shell";
 import { Setup } from "@/components/setup";
 import { Avatar } from "@/components/avatar";
@@ -45,7 +46,7 @@ export default async function Person({
             </p>
             {mine && (
               <Link href="/profile" className="button button-secondary button-small">
-                <Pencil size={15} /> Edit profile
+                <Doodle name="pencil" size={18} /> Edit profile
               </Link>
             )}
           </div>

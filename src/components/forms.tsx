@@ -1,9 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Heart, ThumbsDown, Check, Trash2, Plus } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import {
-  mealAction,
   preferenceAction,
   deleteMealAction,
   profileAction,
@@ -11,18 +10,9 @@ import {
 import type { browseFoods } from "@/server/data";
 import { colourLabels } from "@/lib/rainbow";
 import { FoodArt } from "./food-art";
+import { Doodle } from "./doodle";
 type Food = Awaited<ReturnType<typeof browseFoods>>[number];
-export function FoodTiles({
-  foods,
-  selectable = false,
-  selected = [],
-  onSelect,
-}: {
-  foods: Food[];
-  selectable?: boolean;
-  selected?: string[];
-  onSelect?: (id: string) => void;
-}) {
+export function FoodTiles({ foods }: { foods: Food[] }) {
   const [busy, start] = useTransition();
   const [message, setMessage] = useState("");
   const router = useRouter();
@@ -40,10 +30,7 @@ export function FoodTiles({
     <>
       <div className="food-grid">
         {foods.map((food) => (
-          <article
-            key={food.id}
-            className={`food-tile ${selected.includes(food.id) ? "selected" : ""}`}
-          >
+          <article key={food.id} className="food-tile">
             <div className={`food-art ${food.colour}`} aria-hidden="true">
               <FoodArt id={food.id} />
             </div>
@@ -53,44 +40,35 @@ export function FoodTiles({
               <i className={`mini-dot ${food.colour}`} />
               {colourLabels[food.colour]}
             </span>
-            {selectable ? (
+            <div className="preference-controls">
               <button
-                type="button"
-                className={`select-food ${selected.includes(food.id) ? "is-selected" : ""}`}
-                onClick={() => onSelect?.(food.id)}
-                aria-pressed={selected.includes(food.id)}
+                disabled={busy}
+                aria-label={`Like ${food.filipinoName}`}
+                aria-pressed={food.preference === "liked"}
+                onClick={() => prefer(food, "liked")}
               >
-                {selected.includes(food.id) ? (
-                  <Check size={16} />
-                ) : (
-                  <Plus size={16} />
-                )}{" "}
-                {selected.includes(food.id) ? "Selected" : "Add food"}
+                <Doodle
+                  name={food.preference === "liked" ? "heart-filled" : "heart"}
+                  size={24}
+                />
+                <span>Like</span>
               </button>
-            ) : (
-              <div className="preference-controls">
-                <button
-                  disabled={busy}
-                  aria-label={`Like ${food.filipinoName}`}
-                  aria-pressed={food.preference === "liked"}
-                  onClick={() => prefer(food, "liked")}
-                >
-                  <Heart
-                    size={17}
-                    fill={food.preference === "liked" ? "currentColor" : "none"}
-                  />
-                  <span>Like</span>
-                </button>
-                <button
-                  disabled={busy}
-                  aria-label={`Dislike ${food.filipinoName}`}
-                  aria-pressed={food.preference === "disliked"}
-                  onClick={() => prefer(food, "disliked")}
-                >
-                  <ThumbsDown size={16} />
-                </button>
-              </div>
-            )}
+              <button
+                disabled={busy}
+                aria-label={`Dislike ${food.filipinoName}`}
+                aria-pressed={food.preference === "disliked"}
+                onClick={() => prefer(food, "disliked")}
+              >
+                <Doodle
+                  name={
+                    food.preference === "disliked"
+                      ? "broken-heart-filled"
+                      : "broken-heart"
+                  }
+                  size={24}
+                />
+              </button>
+            </div>
           </article>
         ))}
       </div>
@@ -98,107 +76,6 @@ export function FoodTiles({
         {message}
       </p>
     </>
-  );
-}
-export function MealForm({
-  foods,
-  initialFood,
-}: {
-  foods: Food[];
-  initialFood?: string;
-}) {
-  const [selected, setSelected] = useState<string[]>(
-    initialFood && foods.some((f) => f.id === initialFood) ? [initialFood] : [],
-  );
-  const [search, setSearch] = useState("");
-  const [message, setMessage] = useState("");
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  const now = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Manila",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
-    .format(new Date())
-    .replace(" ", "T");
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        start(async () => {
-          const result = await mealAction({
-            mealType: form.get("mealType"),
-            localTime: form.get("localTime"),
-            foodIds: selected,
-          });
-          setMessage(result.message);
-          if (result.ok) {
-            router.push("/");
-            router.refresh();
-          }
-        });
-      }}
-    >
-      <div className="form-row">
-        <label>
-          Meal
-          <select name="mealType" defaultValue="lunch">
-            <option value="breakfast">Breakfast</option>
-            <option value="lunch">Lunch</option>
-            <option value="dinner">Dinner</option>
-            <option value="snack">Snack</option>
-          </select>
-        </label>
-        <label>
-          <span>
-            When you ate <small>(Philippine time)</small>
-          </span>
-          <input
-            required
-            type="datetime-local"
-            name="localTime"
-            defaultValue={now}
-            max={now}
-          />
-        </label>
-      </div>
-      <label>
-        Find foods
-        <input
-          type="search"
-          placeholder="Try kangkong or water spinach"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </label>
-      <FoodTiles
-        foods={foods.filter((f) =>
-          `${f.filipinoName} ${f.englishName}`
-            .toLowerCase()
-            .includes(search.toLowerCase()),
-        )}
-        selectable
-        selected={selected}
-        onSelect={(id) =>
-          setSelected((old) =>
-            old.includes(id) ? old.filter((x) => x !== id) : [...old, id],
-          )
-        }
-      />
-      <div className="save-bar">
-        <span>{selected.length} foods selected</span>
-        <button className="button" disabled={pending || !selected.length}>
-          {pending ? "Saving meal…" : "Save meal"}
-        </button>
-      </div>
-      <p role="status" className="form-message">
-        {message}
-      </p>
-    </form>
   );
 }
 export function DeleteMeal({ id }: { id: string }) {

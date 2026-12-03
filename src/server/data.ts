@@ -13,6 +13,7 @@ import {
   user,
 } from "@/db/schema";
 import { colours, dayBounds, manilaDay } from "@/lib/rainbow";
+import { mealTypes } from "@/lib/meals";
 import {
   requireVerified,
   requireOwner,
@@ -101,7 +102,7 @@ export async function setPreference(actor: Actor | null, input: unknown) {
     .onDuplicateKeyUpdate({ set: { preference: data.preference } });
 }
 const entryInput = z.object({
-  mealType: z.enum(["breakfast", "lunch", "dinner", "snack"]),
+  mealType: z.enum(mealTypes),
   localTime: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
   foodIds: z
     .array(z.string().min(1).max(36))

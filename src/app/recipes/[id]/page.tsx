@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { Doodle } from "@/components/doodle";
 import { Shell } from "@/components/shell";
 import { Setup } from "@/components/setup";
 import { DeleteRecipe } from "@/components/recipe-form";
@@ -109,7 +110,7 @@ export default async function RecipePage({
         {actor.role === "admin" && (
           <div className="admin-actions">
             <Link href={`/recipes/${recipe.id}/edit`} className="button">
-              <Pencil size={16} /> Edit recipe
+              <Doodle name="pencil" size={18} /> Edit recipe
             </Link>
             <DeleteRecipe id={recipe.id} />
           </div>

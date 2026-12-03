@@ -28,6 +28,7 @@ erDiagram
   users ||--o{ images : "owns"
   posts |o--o{ images : "shows"
   recipes |o--o{ images : "shows"
+  users ||--o{ reminders : "sets"
 
   users {
     varchar id PK
@@ -102,8 +103,17 @@ erDiagram
   entries {
     varchar id PK
     varchar user_id FK
-    enum meal_type
+    enum meal_type "breakfast, lunch, dinner, snack, other"
     timestamp eaten_at
+  }
+  reminders {
+    varchar id PK
+    varchar user_id FK
+    varchar title
+    enum meal_type
+    timestamp starts_at
+    enum repeat_every "none, daily, weekly, monthly"
+    int alert_minutes "nullable"
   }
   entry_foods {
     varchar entry_id PK, FK
@@ -147,6 +157,7 @@ erDiagram
 
 - **`users` is the hub.** Almost everything a person does hangs off it, and deleting a user cascades to their sessions, meals, posts, comments and hearts. Their uploaded `images` are the exception: those are restricted, so the files are cleaned up first.
 - **Food log:** `entries` is one meal. `entry_foods` and `entry_recipes` are its join tables. `entry_foods` copies the food's color and category when logged, so history stays right if a food is later reclassified.
+- **Reminders:** each belongs to one person and is deleted with them. Repeats are worked out from `starts_at`, not stored as rows.
 - **Cookbook:** `recipes` are written by admins. `recipe_ingredients` is free text, with an optional link to `foods`.
 - **Feed:** `posts` have `comments` and `reactions`. A post's photo is a row in `images` pointing at it, and an avatar is an `images` row with no post, referenced from `users.image`.
 - **Standalone tables:** `verifications` (email codes) and `rate_limits` have no foreign keys.

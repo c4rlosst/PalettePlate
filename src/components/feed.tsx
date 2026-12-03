@@ -1,7 +1,8 @@
 "use client";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { BookOpen, Heart, ImagePlus, MessageCircle, Trash2, X } from "lucide-react";
+import { BookOpen, ImagePlus, MessageCircle, Trash2, X } from "lucide-react";
+import { Doodle } from "@/components/doodle";
 import { Avatar } from "@/components/avatar";
 import {
   createPostAction,
@@ -265,7 +266,7 @@ export function PostCard({
           onClick={like}
           disabled={pending}
         >
-          <Heart size={18} fill={liked ? "currentColor" : "none"} />
+          <Doodle name={liked ? "heart-filled" : "heart"} size={26} />
           <span>{likes}</span>
           <span className="visually-hidden">{likes === 1 ? "like" : "likes"}</span>
         </button>

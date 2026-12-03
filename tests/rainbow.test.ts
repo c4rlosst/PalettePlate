@@ -3,8 +3,12 @@ import {
   rainbowDay,
   manilaDay,
   dayBounds,
+  pickDay,
+  shiftDay,
   type Colour,
 } from "../src/lib/rainbow";
+import { occursOn, nextDay, toCalendarFile } from "../src/lib/reminders";
+import { monthGrid, shiftMonth } from "../src/lib/months";
 describe("rainbow day", () => {
   const food = (colour: Colour, category = "vegetable") => ({
     colour,
@@ -47,5 +51,77 @@ describe("rainbow day", () => {
     const bounds = dayBounds("2026-11-11");
     expect(bounds.start.toISOString()).toBe("2026-11-10T16:00:00.000Z");
     expect(bounds.end.toISOString()).toBe("2026-11-11T16:00:00.000Z");
+  });
+});
+describe("choosing a day", () => {
+  const today = "2026-12-03";
+  it("accepts today and earlier real dates", () => {
+    expect(pickDay("2026-12-03", today)).toBe("2026-12-03");
+    expect(pickDay("2026-11-30", today)).toBe("2026-11-30");
+  });
+  it("falls back to today for future, impossible or odd input", () => {
+    for (const bad of [
+      "2026-12-04",
+      "2026-02-30",
+      "2026-13-01",
+      "yesterday",
+      undefined,
+      ["2026-12-01"],
+    ])
+      expect(pickDay(bad, today)).toBe(today);
+  });
+  it("steps across months and years", () => {
+    expect(shiftDay("2026-12-31", 1)).toBe("2027-01-01");
+    expect(shiftDay("2026-03-01", -1)).toBe("2026-02-28");
+  });
+});
+
+describe("reminders", () => {
+  it("repeats on the right days", () => {
+    expect(occursOn("2026-12-03", "none", "2026-12-04")).toBe(false);
+    expect(occursOn("2026-12-03", "daily", "2026-12-09")).toBe(true);
+    expect(occursOn("2026-12-03", "weekly", "2026-12-17")).toBe(true);
+    expect(occursOn("2026-12-03", "weekly", "2026-12-16")).toBe(false);
+    expect(occursOn("2026-12-03", "monthly", "2027-01-03")).toBe(true);
+    expect(occursOn("2026-12-03", "daily", "2026-12-02")).toBe(false);
+  });
+  it("finds the next time, if any", () => {
+    expect(nextDay("2026-12-01", "none", "2026-12-03")).toBeNull();
+    expect(nextDay("2026-12-01", "weekly", "2026-12-03")).toBe("2026-12-08");
+    expect(nextDay("2026-10-31", "monthly", "2026-11-01")).toBe("2026-12-31");
+  });
+  it("writes a calendar file in Philippine time with safe text", () => {
+    const file = toCalendarFile({
+      id: "abc",
+      title: "Sinigang; with, extras\nBEGIN:VALARM",
+      mealType: "dinner",
+      startsAt: new Date("2026-12-31T23:30:00Z"),
+      repeat: "weekly",
+      alertMinutes: 10,
+    });
+    const lines = file.split("\r\n");
+    expect(lines).toContain("DTSTART;TZID=Asia/Manila:20270101T073000");
+    expect(lines).toContain("RRULE:FREQ=WEEKLY");
+    expect(lines).toContain("TRIGGER:-PT10M");
+    // The line break typed into the title stays text; it cannot add a second alarm.
+    expect(lines).toContain(
+      String.raw`SUMMARY:Sinigang\; with\, extras\nBEGIN:VALARM`,
+    );
+    expect(lines.filter((line) => line === "BEGIN:VALARM")).toHaveLength(1);
+  });
+});
+describe("month grid", () => {
+  it("starts weeks on Sunday and crosses years", () => {
+    expect(monthGrid("2026-12")[0]).toEqual([
+      null,
+      null,
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+    ]);
+    expect(shiftMonth("2026-12", 1)).toBe("2027-01");
+    expect(shiftMonth("2027-01", -2)).toBe("2026-11");
   });
 });

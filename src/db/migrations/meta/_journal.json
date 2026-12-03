@@ -29,6 +29,13 @@
       "when": 1795454950600,
       "tag": "0003_recipes_grouped_ingredients",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796282188618,
+      "tag": "0004_reminders",
+      "breakpoints": true
     }
   ]
 }

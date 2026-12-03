@@ -19,6 +19,7 @@ import {
   deletePost,
 } from "@/server/feed";
 import { setAvatar, removeAvatar } from "@/server/people";
+import { createReminder, deleteReminder } from "@/server/reminders";
 export type ActionResult = { ok: boolean; message: string; id?: string };
 // Refresh only the pages an action can change; refreshing everything makes every click slow.
 async function run(
@@ -53,6 +54,18 @@ export async function mealAction(input: unknown) {
 }
 export async function deleteMealAction(id: string) {
   return run(async () => deleteEntry(await currentActor(), id), ["/"]);
+}
+export async function reminderAction(input: unknown) {
+  return run(
+    async () => createReminder(await currentActor(), input),
+    ["/calendar"],
+  );
+}
+export async function deleteReminderAction(id: string) {
+  return run(
+    async () => deleteReminder(await currentActor(), id),
+    ["/calendar"],
+  );
 }
 export async function createRecipeAction(input: unknown) {
   return run(async () => createRecipe(await currentActor(), input), [
