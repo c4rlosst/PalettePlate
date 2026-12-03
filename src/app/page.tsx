@@ -97,14 +97,20 @@ export default async function Home({
         )}
         <div className="home-columns">
           <div className="home-side">
+            {/* Keyed by day, so the plate and entries animate in on a new date. */}
             <PlateChart
+              key={`plate-${day}`}
               foods={rows}
               rainbowCount={rainbow.count}
               isToday={isToday}
             />
             <DayStrip selected={day} today={today} />
           </div>
-          <section className="entries-area" aria-labelledby="entries-title">
+          <section
+            key={`entries-${day}`}
+            className="entries-area"
+            aria-labelledby="entries-title"
+          >
             <h2 id="entries-title">
               {isToday ? "Today’s Entries" : `Entries · ${shortDate}`}
             </h2>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, Mail, User } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { colours } from "@/lib/rainbow";
+import { signInMessage } from "@/lib/sign-in-message";
 
 type View = "login" | "signup" | "verify" | "reset";
 
@@ -146,9 +147,7 @@ export function AuthForm() {
             password: String(form.get("password")),
           });
           if (result.error) {
-            setMessage(
-              "Could not sign in. Check your email and password, or verify your email first.",
-            );
+            setMessage(signInMessage(result.error));
             return;
           }
           router.push("/");

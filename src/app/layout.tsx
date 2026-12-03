@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito, Sniglet, Ubuntu_Mono } from "next/font/google";
+import { Fredoka, Nunito, Ubuntu_Mono } from "next/font/google";
 import "./globals.css";
 const nunito = Nunito({
   subsets: ["latin"],
@@ -8,11 +8,12 @@ const nunito = Nunito({
   variable: "--font-nunito",
   display: "swap",
 });
-// Sniglet for the hand-drawn headings, Ubuntu Mono for dates and meal names.
-const sniglet = Sniglet({
+// Fredoka for the rounded headings, Ubuntu Mono for dates and meal names.
+const fredoka = Fredoka({
   subsets: ["latin"],
-  weight: ["400", "800"],
-  variable: "--font-sniglet",
+  // Nothing heavier is loaded, so headings asking for bold stop at 600.
+  weight: ["400", "600"],
+  variable: "--font-fredoka",
   display: "swap",
 });
 const ubuntuMono = Ubuntu_Mono({
@@ -44,7 +45,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${nunito.variable} ${sniglet.variable} ${ubuntuMono.variable}`}
+      className={`${nunito.variable} ${fredoka.variable} ${ubuntuMono.variable}`}
     >
       <body>
         <a className="skip-link" href="#main-content">
