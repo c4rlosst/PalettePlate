@@ -5,6 +5,7 @@
   --muted: #566757;
   --green: #2d6a2e;
   --green-deep: #1f4f22;
+  --plate-brown: #463d33;
   --leaf-bright: #6fa82a;
   --sun: #f5b31a;
   --tangerine: #ee6a25;
@@ -175,11 +176,11 @@ svg {
   font-style: italic;
   font-weight: 900;
   letter-spacing: -0.04em;
-  color: var(--green-deep);
+  color: var(--plate-brown);
 }
 .wordmark span {
   font-weight: 300;
-  color: var(--green-deep);
+  color: var(--plate-brown);
 }
 .top-nav {
   display: flex;

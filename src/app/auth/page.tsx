@@ -8,8 +8,8 @@ export default function Auth() {
           className="brand-logo"
           src="/logo.png"
           alt=""
-          width={46}
-          height={45}
+          width={60}
+          height={57}
         />
         <span className="wordmark">
           <strong>Palette</strong>

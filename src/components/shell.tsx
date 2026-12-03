@@ -29,8 +29,8 @@ export function Shell({
               className="brand-logo"
               src="/logo.png"
               alt=""
-              width={42}
-              height={41}
+              width={48}
+              height={45}
             />
             <span className="wordmark">
               <strong>Palette</strong>
