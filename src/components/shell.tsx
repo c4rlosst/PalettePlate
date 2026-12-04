@@ -94,18 +94,7 @@ export function Shell({
               <Doodle name="gingerbread" size={34} />
             </Link>
           </div>
-          {/* On phones, Profile sits up here beside the menu. */}
-          <div className="phone-actions">
-            <Link
-              href="/profile"
-              className="phone-profile"
-              aria-label="Your profile"
-              aria-current={active === "Profile" ? "page" : undefined}
-            >
-              <Doodle name="gingerbread" size={34} />
-            </Link>
-            <HeaderMenu active={active} />
-          </div>
+          <HeaderMenu active={active} />
         </div>
       </header>
       <main id="main-content">{children}</main>

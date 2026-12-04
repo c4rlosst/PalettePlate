@@ -15,10 +15,13 @@ export function PlateChart({
   foods,
   rainbowCount,
   isToday,
+  showGoal = true,
 }: {
   foods: { colour: Colour }[];
   rainbowCount: number;
   isToday: boolean;
+  /** Visitors have nothing to count yet, so they get the plate alone. */
+  showGoal?: boolean;
 }) {
   const counts = colours
     .map((colour) => ({
@@ -85,23 +88,25 @@ export function PlateChart({
           ))}
         </ul>
       )}
-      <div className={`goal ${goalMet ? "met" : ""}`}>
-        <span className="goal-marks" aria-hidden="true">
-          {[0, 1, 2, 3].map((n) => (
-            <span key={n}>
-              {n < rainbowCount && <Doodle name="check" size={18} />}
-            </span>
-          ))}
-        </span>
-        <p>
-          {goalMet
-            ? `${rainbowCount} rainbow colors. Goal reached!`
-            : `${rainbowCount} of 4 rainbow colors`}
-          <small>
-            Fruits and vegetables count; rice and grains don&apos;t.
-          </small>
-        </p>
-      </div>
+      {showGoal && (
+        <div className={`goal ${goalMet ? "met" : ""}`}>
+          <span className="goal-marks" aria-hidden="true">
+            {[0, 1, 2, 3].map((n) => (
+              <span key={n}>
+                {n < rainbowCount && <Doodle name="check" size={18} />}
+              </span>
+            ))}
+          </span>
+          <p>
+            {goalMet
+              ? `${rainbowCount} rainbow colors. Goal reached!`
+              : `${rainbowCount} of 4 rainbow colors`}
+            <small>
+              Fruits and vegetables count; rice and grains don&apos;t.
+            </small>
+          </p>
+        </div>
+      )}
     </section>
   );
 }

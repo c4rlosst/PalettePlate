@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Camera } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { Setup } from "@/components/setup";
 import { PostCard } from "@/components/feed";
 import { PostPlate } from "@/components/plate-menu";
+import { JoinCard } from "@/components/join-card";
 import { currentActor } from "@/server/session";
 import { listFeed } from "@/server/feed";
 import { toFeedPosts } from "@/server/feed-view";
@@ -32,15 +32,10 @@ export default async function Feed() {
           </div>
         </div>
         {!member && (
-          <div className="notice">
-            <div>
-              <strong>Join the table.</strong>
-              <span>Sign in to like, comment and share your own meals.</span>
-            </div>
-            <Link href="/auth" className="button">
-              Get started
-            </Link>
-          </div>
+          <JoinCard
+            title="Join the table."
+            text="Sign in to like, comment and share your own meals."
+          />
         )}
         {posts.length ? (
           <div className="post-list">
