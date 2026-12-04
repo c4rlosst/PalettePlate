@@ -2241,7 +2241,7 @@ a.meal-card:focus-visible {
     right: 0;
     bottom: 0;
     display: grid;
-    grid-template-columns: 1fr 1fr 118px 1fr 1fr;
+    grid-template-columns: 1fr 1fr 122px 1fr 1fr;
     grid-template-rows: 68px;
     align-items: end;
     height: calc(68px + env(safe-area-inset-bottom, 0px));
@@ -2250,7 +2250,7 @@ a.meal-card:focus-visible {
     border-top: 1px solid var(--line);
     box-shadow: 0 -8px 22px -14px rgba(68, 62, 58, 0.45);
   }
-  .mobile-nav a {
+  .mobile-nav > a {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2263,28 +2263,107 @@ a.meal-card:focus-visible {
     font-size: 11px;
     white-space: nowrap;
   }
-  .mobile-nav a span {
+  .mobile-nav > a span {
     padding: 0 8px;
     border-radius: 99px;
   }
-  .mobile-nav a[aria-current="page"] span {
+  .mobile-nav > a[aria-current="page"] span {
     color: var(--paper);
     background: var(--plate-brown);
   }
-  .mobile-nav .tab-log {
-    height: 92px;
-    color: white;
-    background: var(--linen), var(--brick);
-    border-radius: 60px 60px 0 0;
-    gap: 6px;
-    font-size: 13px;
-  }
-  .mobile-nav .tab-log[aria-current="page"] {
-    background: var(--linen), var(--brick-deep);
-  }
-  .mobile-nav .tab-log[aria-current="page"] span {
+  .plate-button {
+    --plate: 122px;
+    position: relative;
+    justify-self: center;
+    width: var(--plate);
+    /* Only the top of the plate shows; the rest sits below the screen. */
+    height: calc(var(--plate) * 0.76 + env(safe-area-inset-bottom, 0px));
+    margin-bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 99px 99px 0 0;
     background: transparent;
-    color: white;
+  }
+  .plate-button > img {
+    display: block;
+    width: var(--plate);
+    height: var(--plate);
+    transition: transform 0.45s cubic-bezier(0.34, 1.5, 0.55, 1);
+  }
+  .plate-mark {
+    position: absolute;
+    top: calc(var(--plate) * 0.5 - 23px);
+    left: calc(50% - 23px);
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+  }
+  .plate-mark > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.2s,
+      transform 0.35s cubic-bezier(0.34, 1.5, 0.55, 1);
+  }
+  .plate-utensils,
+  .mobile-nav:has(.plate-menu:popover-open) .plate-plus {
+    opacity: 0;
+    transform: rotate(-100deg) scale(0.4);
+  }
+  .mobile-nav:has(.plate-menu:popover-open) .plate-utensils {
+    opacity: 1;
+    transform: none;
+  }
+  .plate-button:active > img {
+    transform: scale(0.95);
+  }
+  .mobile-nav:has(.plate-menu:popover-open) .plate-button > img {
+    transform: rotate(40deg);
+  }
+  .plate-menu {
+    position: fixed;
+    inset: auto 0 calc(104px + env(safe-area-inset-bottom, 0px));
+    width: min(290px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 8px;
+    border: 1.5px solid var(--plate-brown);
+    border-radius: 22px;
+    color: var(--ink);
+    background: var(--linen), var(--paper);
+    box-shadow: var(--shadow);
+  }
+  .plate-menu::backdrop {
+    background: rgba(50, 42, 36, 0.35);
+  }
+  .plate-menu:popover-open {
+    animation: rise-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .plate-menu a {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    align-items: center;
+    column-gap: 12px;
+    padding: 10px;
+    border-radius: 15px;
+    line-height: 1.3;
+  }
+  .plate-menu a:hover,
+  .plate-menu a:active {
+    background: var(--sun-soft);
+  }
+  .plate-menu-icon {
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+  }
+  .plate-menu strong {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .plate-menu small {
+    color: var(--muted);
   }
 }
 @media (max-width: 360px) {
@@ -2297,7 +2376,10 @@ a.meal-card:focus-visible {
     font-size: 14px;
   }
   .mobile-nav {
-    grid-template-columns: 1fr 1fr 96px 1fr 1fr;
+    grid-template-columns: 1fr 1fr 100px 1fr 1fr;
+  }
+  .plate-button {
+    --plate: 100px;
   }
 }
 

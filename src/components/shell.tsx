@@ -1,6 +1,8 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { Doodle, ChefDoodle } from "./doodle";
 import { HeaderMenu } from "./header-menu";
+import { PlateMenu } from "./plate-menu";
 export function Shell({
   children,
   active = "Today",
@@ -34,12 +36,6 @@ export function Shell({
       label: "Foods",
       href: "/foods",
       icon: <Doodle name="salad" size={38} />,
-    },
-    {
-      key: "Log meal",
-      label: "Log meal",
-      href: "/log",
-      icon: <Doodle name="plus" size={28} className="on-dark" />,
     },
     {
       key: "Recipes",
@@ -112,16 +108,17 @@ export function Shell({
       )}
       {!bare && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
-          {tabs.map(({ key, label, href, icon }) => (
-            <Link
-              href={href}
-              key={key}
-              className={key === "Log meal" ? "tab-log" : undefined}
-              aria-current={active === key ? "page" : undefined}
-            >
-              {icon}
-              <span>{label}</span>
-            </Link>
+          {tabs.map(({ key, label, href, icon }, index) => (
+            <Fragment key={key}>
+              {index === 2 && <PlateMenu />}
+              <Link
+                href={href}
+                aria-current={active === key ? "page" : undefined}
+              >
+                {icon}
+                <span>{label}</span>
+              </Link>
+            </Fragment>
           ))}
         </nav>
       )}
