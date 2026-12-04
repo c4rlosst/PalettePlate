@@ -2,6 +2,8 @@
 import { useRef, useState, useTransition } from "react";
 import { Camera, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { UploadStatus, type UploadStep } from "@/components/upload-status";
+import { uploadPhoto } from "@/lib/upload-photo";
 import { setAvatarAction, removeAvatarAction } from "@/app/actions";
 
 /** Crop to a centered square and shrink, which also removes camera metadata such as GPS. */
@@ -45,37 +47,36 @@ export function AvatarUploader({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");
-  const [pending, start] = useTransition();
+  const [removing, start] = useTransition();
+  const [step, setStep] = useState<UploadStep | null>(null);
+  const pending = removing || step !== null;
 
-  function pick(file: File | undefined) {
+  async function pick(file: File | undefined) {
     if (!file) return;
     setMessage("");
-    start(async () => {
-      try {
-        const body = new FormData();
-        body.append("file", await squarePhoto(file), "avatar.jpg");
-        const res = await fetch("/api/uploads?kind=avatar", {
-          method: "POST",
-          body,
-        });
-        const data = (await res.json().catch(() => ({}))) as {
-          id?: string;
-          message?: string;
-        };
-        if (!res.ok || !data.id) {
-          setMessage(data.message || "The photo could not be uploaded.");
-          return;
-        }
-        const result = await setAvatarAction(data.id);
-        if (!result.ok) setMessage(result.message);
-      } catch (e) {
-        setMessage(
-          e instanceof Error ? e.message : "Something went wrong. Try again.",
-        );
-      } finally {
-        if (input.current) input.current.value = "";
+    setStep({ name: "preparing" });
+    try {
+      const photo = await squarePhoto(file);
+      setStep({ name: "uploading", percent: 0 });
+      const upload = await uploadPhoto(
+        "/api/uploads?kind=avatar",
+        photo,
+        (percent) => setStep({ name: "uploading", percent }),
+      );
+      if (!upload.id) {
+        setMessage(upload.message || "The photo could not be uploaded.");
+        return;
       }
-    });
+      const result = await setAvatarAction(upload.id);
+      if (!result.ok) setMessage(result.message);
+    } catch (e) {
+      setMessage(
+        e instanceof Error ? e.message : "Something went wrong. Try again.",
+      );
+    } finally {
+      setStep(null);
+      if (input.current) input.current.value = "";
+    }
   }
 
   return (
@@ -111,8 +112,9 @@ export function AvatarUploader({
             </button>
           )}
         </div>
+        {step && <UploadStatus step={step} />}
         <p role="status" className="form-message">
-          {pending ? "Saving…" : message}
+          {removing ? "Removing…" : message}
         </p>
       </div>
     </section>

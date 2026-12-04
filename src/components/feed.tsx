@@ -11,6 +11,9 @@ import { useRouter } from "next/navigation";
 import { BookOpen, ImagePlus, MessageCircle, Trash2, X } from "lucide-react";
 import { Doodle } from "@/components/doodle";
 import { Avatar } from "@/components/avatar";
+import { Photo } from "@/components/photo";
+import { UploadStatus, type UploadStep } from "@/components/upload-status";
+import { uploadPhoto } from "@/lib/upload-photo";
 import {
   createPostAction,
   toggleReactionAction,
@@ -52,7 +55,9 @@ export function PostComposer({
   const [caption, setCaption] = useState("");
   const [recipeId, setRecipeId] = useState("");
   const [message, setMessage] = useState("");
-  const [pending, start] = useTransition();
+  // Plain state rather than a transition, so each step shows as it happens.
+  const [step, setStep] = useState<UploadStep | null>(null);
+  const pending = step !== null;
   const router = useRouter();
 
   // Lets go of the preview when it is replaced, or when the page is left.
@@ -66,60 +71,70 @@ export function PostComposer({
     setMessage("");
   }
 
+  async function post(photo: File) {
+    setMessage("");
+    setStep({ name: "preparing" });
+    try {
+      const prepared = await preparePhoto(photo);
+      setStep({ name: "uploading", percent: 0 });
+      const upload = await uploadPhoto("/api/uploads", prepared, (percent) =>
+        setStep({ name: "uploading", percent }),
+      );
+      if (!upload.id) {
+        setMessage(upload.message || "The photo could not be uploaded.");
+        setStep(null);
+        return;
+      }
+      setStep({ name: "posting" });
+      const result = await createPostAction({
+        imageId: upload.id,
+        content: caption,
+        recipeId,
+      });
+      if (!result.ok) {
+        setMessage(result.message);
+        setStep(null);
+        return;
+      }
+      // Back to the Feed, where the new post is now at the top. The indicator
+      // stays up until this page is gone, so nothing can be sent twice.
+      router.push("/feed");
+    } catch (e) {
+      setMessage(
+        e instanceof Error ? e.message : "Something went wrong. Try again.",
+      );
+      setStep(null);
+    }
+  }
+
   return (
     <form
       className="composer"
+      aria-busy={pending}
       onSubmit={(event) => {
         event.preventDefault();
-        if (!file) return;
-        setMessage("");
-        start(async () => {
-          try {
-            const body = new FormData();
-            body.append("file", await preparePhoto(file), "photo.jpg");
-            const res = await fetch("/api/uploads", { method: "POST", body });
-            const data = (await res.json().catch(() => ({}))) as {
-              id?: string;
-              message?: string;
-            };
-            if (!res.ok || !data.id) {
-              setMessage(data.message || "The photo could not be uploaded.");
-              return;
-            }
-            const result = await createPostAction({
-              imageId: data.id,
-              content: caption,
-              recipeId,
-            });
-            if (!result.ok) {
-              setMessage(result.message);
-              return;
-            }
-            // Back to the Feed, where the new post is now at the top.
-            router.push("/feed");
-          } catch (e) {
-            setMessage(
-              e instanceof Error ? e.message : "Something went wrong. Try again.",
-            );
-          }
-        });
+        if (file && !pending) post(file);
       }}
     >
       {preview ? (
         <div className="composer-preview">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={preview} alt="Preview of your photo" />
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Remove photo"
-            onClick={() => {
-              choose(null);
-              if (input.current) input.current.value = "";
-            }}
-          >
-            <X size={18} />
-          </button>
+          {step ? (
+            <UploadStatus step={step} />
+          ) : (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Remove photo"
+              onClick={() => {
+                choose(null);
+                if (input.current) input.current.value = "";
+              }}
+            >
+              <X size={18} />
+            </button>
+          )}
         </div>
       ) : (
         <label className="photo-drop">
@@ -140,12 +155,14 @@ export function PostComposer({
         placeholder="Say something about it (optional)"
         aria-label="Caption"
         value={caption}
+        disabled={pending}
         onChange={(e) => setCaption(e.target.value)}
       />
       <div className="composer-row">
         <select
           aria-label="Cookbook recipe"
           value={recipeId}
+          disabled={pending}
           onChange={(e) => setRecipeId(e.target.value)}
         >
           <option value="">No recipe</option>
@@ -156,6 +173,7 @@ export function PostComposer({
           ))}
         </select>
         <button className="button" disabled={pending || !file}>
+          {pending && <span className="spinner" aria-hidden="true" />}
           {pending ? "Posting…" : "Post"}
         </button>
       </div>
@@ -257,12 +275,11 @@ export function PostCard({
         )}
       </header>
       {post.imageId && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Photo
           className="post-photo"
           src={`/api/images/${post.imageId}`}
           alt={post.content || `A dish shared by ${post.authorName}`}
-          loading="lazy"
+          lazy
         />
       )}
       {post.recipeId && post.recipeName && (

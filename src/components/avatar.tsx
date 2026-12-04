@@ -1,3 +1,5 @@
+import { Photo } from "@/components/photo";
+
 /** A round profile picture, or the person's first initial when they have not set one. */
 export function Avatar({
   name,
@@ -11,8 +13,13 @@ export function Avatar({
   const box = { width: size, height: size };
   if (src)
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img className="avatar avatar-img" src={src} alt="" style={box} />
+      <Photo
+        key={src}
+        className="avatar avatar-img"
+        src={src}
+        alt=""
+        style={box}
+      />
     );
   return (
     <span
