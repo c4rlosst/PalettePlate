@@ -1,8 +1,8 @@
 "use client";
 import { useRef } from "react";
 import Link from "next/link";
-import { Images, X } from "lucide-react";
-import { Doodle, ChefDoodle } from "./doodle";
+import { X } from "lucide-react";
+import { Doodle, ChefDoodle, CameraDoodle } from "./doodle";
 
 export function HeaderMenu({ active }: { active: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -32,7 +32,12 @@ export function HeaderMenu({ active }: { active: string }) {
       href: "/foods",
       icon: <Doodle name="salad" size={34} />,
     },
-    { key: "Feed", label: "Feed", href: "/feed", icon: <Images size={24} /> },
+    {
+      key: "Feed",
+      label: "Feed",
+      href: "/feed",
+      icon: <CameraDoodle size={34} />,
+    },
     {
       key: "Recipes",
       label: "Recipes",

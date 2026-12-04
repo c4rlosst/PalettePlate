@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { Doodle, ChefDoodle } from "./doodle";
+import { Doodle, ChefDoodle, CameraDoodle } from "./doodle";
 import { HeaderMenu } from "./header-menu";
 import { PlateMenu, PostPlate } from "./plate-menu";
 export function Shell({
@@ -44,10 +44,10 @@ export function Shell({
       icon: <ChefDoodle size={38} />,
     },
     {
-      key: "Profile",
-      label: "Profile",
-      href: "/profile",
-      icon: <Doodle name="gingerbread" size={38} />,
+      key: "Feed",
+      label: "Feed",
+      href: "/feed",
+      icon: <CameraDoodle size={38} />,
     },
   ];
   return (
@@ -94,7 +94,18 @@ export function Shell({
               <Doodle name="gingerbread" size={34} />
             </Link>
           </div>
-          <HeaderMenu active={active} />
+          {/* On phones, Profile sits up here beside the menu. */}
+          <div className="phone-actions">
+            <Link
+              href="/profile"
+              className="phone-profile"
+              aria-label="Your profile"
+              aria-current={active === "Profile" ? "page" : undefined}
+            >
+              <Doodle name="gingerbread" size={34} />
+            </Link>
+            <HeaderMenu active={active} />
+          </div>
         </div>
       </header>
       <main id="main-content">{children}</main>

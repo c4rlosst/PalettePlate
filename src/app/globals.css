@@ -1629,6 +1629,24 @@ main:not(.auth-page):not(.error-page):not(:has(.home)) {
   background: transparent;
   transition: transform 0.15s;
 }
+/* Wider screens have their own header actions; only phones use these two. */
+.phone-actions {
+  display: contents;
+}
+.phone-profile {
+  display: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.phone-profile[aria-current="page"] {
+  background: var(--sun-soft);
+  border-color: var(--plate-brown);
+}
 .menu-sheet {
   width: min(300px, 86vw);
   height: 100dvh;
@@ -2376,6 +2394,15 @@ a.meal-card:focus-visible {
     background: var(--paper);
     box-shadow: var(--shadow);
   }
+  .phone-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+  .phone-profile {
+    display: grid;
+  }
   main:not(.auth-page):not(.error-page):not(:has(.home)) {
     width: calc(100% - 20px);
     margin-top: 6px;
@@ -2443,7 +2470,16 @@ a.meal-card:focus-visible {
 }
 @media (max-width: 360px) {
   .topbar-inner {
+    gap: 8px;
     padding-inline: 16px;
+  }
+  /* A slightly smaller name leaves room for both buttons. */
+  .brand {
+    font-size: 19px;
+  }
+  .brand-logo {
+    width: 34px;
+    margin-right: 6px;
   }
   .meal-card summary,
   a.meal-card {

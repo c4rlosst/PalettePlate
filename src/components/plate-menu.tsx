@@ -1,8 +1,7 @@
 "use client";
 import { useRef } from "react";
 import Link from "next/link";
-import { Camera } from "lucide-react";
-import { Doodle, UtensilsDoodle } from "./doodle";
+import { Doodle, UtensilsDoodle, CameraDoodle } from "./doodle";
 
 /** On the Feed the plate goes straight to posting, with no menu in between. */
 export function PostPlate({ className = "" }: { className?: string }) {
@@ -64,7 +63,7 @@ export function PlateMenu({
         </Link>
         <Link href="/feed/new" onClick={close}>
           <span className="plate-menu-icon">
-            <Camera size={26} />
+            <CameraDoodle size={34} />
           </span>
           <strong>Post a meal</strong>
           <small>Share a photo in the feed</small>
