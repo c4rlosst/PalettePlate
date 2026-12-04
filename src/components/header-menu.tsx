@@ -79,9 +79,10 @@ export function HeaderMenu({ active }: { active: string }) {
             </button>
           </div>
           <nav aria-label="Menu">
-            {items.map((item) => (
+            {items.map((item, index) => (
               <Link
                 key={item.key}
+                style={{ animationDelay: `${90 + index * 45}ms` }}
                 href={item.href}
                 onClick={close}
                 aria-current={active === item.key ? "page" : undefined}

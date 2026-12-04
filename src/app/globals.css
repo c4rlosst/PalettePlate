@@ -1639,6 +1639,7 @@ main:not(.auth-page):not(.error-page):not(:has(.home)) {
   border: 0;
   border-radius: 14px;
   background: transparent;
+  transition: transform 0.15s;
 }
 .menu-sheet {
   width: min(300px, 86vw);
@@ -1687,6 +1688,30 @@ main:not(.auth-page):not(.error-page):not(:has(.home)) {
   display: grid;
   place-items: center;
   width: 40px;
+}
+/* Opening: the sheet slides in from the side, then its links follow one by one. */
+.menu-button:active {
+  transform: scale(0.9);
+}
+.menu-sheet[open] {
+  animation: sheet-in 0.38s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.menu-sheet[open]::backdrop {
+  animation: fade-in 0.38s ease;
+}
+.menu-sheet[open] nav a {
+  animation: link-in 0.38s cubic-bezier(0.2, 0.85, 0.3, 1) backwards;
+}
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes link-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
 }
 .mobile-nav {
   display: none;
@@ -1849,7 +1874,7 @@ main:not(.auth-page):not(.error-page):not(:has(.home)) {
 }
 .day-strip {
   min-width: 0;
-  padding-top: 12px;
+  padding-top: 14px;
   border-radius: 24px;
   background: var(--linen), var(--paper);
   box-shadow: var(--shadow);
@@ -1865,9 +1890,9 @@ main:not(.auth-page):not(.error-page):not(:has(.home)) {
 .day-strip ol {
   position: relative;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
-  padding: 14px 20px 18px;
+  padding: 18px 20px 20px;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
@@ -1886,6 +1911,14 @@ main:not(.auth-page):not(.error-page):not(:has(.home)) {
 }
 .day-strip li {
   flex-shrink: 0;
+  transition: transform 0.35s cubic-bezier(0.34, 1.5, 0.55, 1);
+}
+/* The dates either side step away, leaving room around the enlarged one. */
+.day-strip li:has(~ li[data-selected]) {
+  transform: translateX(-8px);
+}
+.day-strip li[data-selected] ~ li {
+  transform: translateX(8px);
 }
 /* Every date takes the same room, so choosing one only scales it. */
 .day {
@@ -1894,9 +1927,10 @@ main:not(.auth-page):not(.error-page):not(:has(.home)) {
   flex-direction: column;
   align-items: center;
   gap: 7px;
-  width: 56px;
-  height: 72px;
-  padding-top: 12px;
+  /* Wide enough for "Wednesday" with space either side of it. */
+  width: 64px;
+  height: 76px;
+  padding-top: 15px;
   border: 1.5px solid var(--line);
   border-radius: 16px;
   background: white;
@@ -1912,7 +1946,7 @@ main:not(.auth-page):not(.error-page):not(:has(.home)) {
 .day small {
   display: grid;
   justify-items: center;
-  font-size: 10.5px;
+  font-size: 10px;
 }
 .day small span {
   grid-area: 1 / 1;
@@ -1943,7 +1977,7 @@ a.day:active {
 }
 .day i {
   position: absolute;
-  bottom: 7px;
+  bottom: 8px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -2186,7 +2220,8 @@ a.meal-card:focus-visible {
   }
   .topbar-inner {
     height: calc(68px + env(safe-area-inset-top, 0px));
-    padding: env(safe-area-inset-top, 0px) 14px 0 16px;
+    /* The same side margin as the page below, so edges line up. */
+    padding: env(safe-area-inset-top, 0px) 20px 0;
   }
   .brand {
     padding: 4px 14px 4px 6px;
@@ -2367,6 +2402,9 @@ a.meal-card:focus-visible {
   }
 }
 @media (max-width: 360px) {
+  .topbar-inner {
+    padding-inline: 16px;
+  }
   .meal-card summary,
   a.meal-card {
     grid-template-columns: 90px minmax(0, 1fr) 42px;
@@ -2395,6 +2433,17 @@ a.meal-card:focus-visible {
   border-radius: 14px;
   background: var(--paper);
   box-shadow: var(--shadow);
+}
+/* On phones it matches the menu button above it. */
+@media (max-width: 760px) {
+  .calendar-pick {
+    width: 48px;
+    height: 48px;
+  }
+  .calendar-pick .doodle {
+    width: 34px;
+    height: 34px;
+  }
 }
 
 /* ---------- Full-screen steps: log a meal, calendar, reminders ---------- */
