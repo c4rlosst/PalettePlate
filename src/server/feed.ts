@@ -61,11 +61,16 @@ export async function createPost(actor: Actor | null, input: unknown) {
   });
   return postId;
 }
+/**
+ * The Feed is public, so visitors may read it; liking, commenting and posting
+ * still need an account. One person's posts stay with their members-only profile.
+ */
 export async function listFeed(
   actor: Actor | null,
   options: { authorId?: string } = {},
 ) {
-  requireVerified(actor);
+  if (options.authorId) requireVerified(actor);
+  const viewerId = actor?.emailVerified ? actor.id : null;
   const db = getDb();
   const rows = await db
     .select({
@@ -117,7 +122,7 @@ export async function listFeed(
   return unique.map((p) => ({
     ...p,
     likeCount: likes.filter((l) => l.postId === p.id).length,
-    liked: likes.some((l) => l.postId === p.id && l.userId === actor.id),
+    liked: likes.some((l) => l.postId === p.id && l.userId === viewerId),
     comments: talk.filter((c) => c.postId === p.id).slice(-50),
   }));
 }

@@ -18,7 +18,7 @@ export async function GET(
   } catch {
     return new Response("Unauthorized", { status: 401 });
   }
-  if (!actor?.emailVerified) return new Response("Unauthorized", { status: 401 });
+  const member = actor?.emailVerified ? actor : null;
   const db = getDb();
   const [image] = await db
     .select({
@@ -31,11 +31,11 @@ export async function GET(
     .where(eq(images.id, id))
     .limit(1);
   if (!image) return notFound();
-  // Visible to its owner, to admins, to everyone when it is a profile picture,
-  // and to everyone once attached to a published post.
+  // Visible to its owner and to admins. The Feed is public, so anyone may see a
+  // profile picture, or a photo once it is attached to a published post.
   let allowed =
-    image.ownerId === actor.id ||
-    actor.role === "admin" ||
+    member?.id === image.ownerId ||
+    member?.role === "admin" ||
     image.path.startsWith("avatars/");
   if (!allowed && image.postId) {
     const [post] = await db

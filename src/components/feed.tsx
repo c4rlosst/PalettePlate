@@ -195,19 +195,22 @@ export function PostCard({
   viewerId,
 }: {
   post: FeedPost;
-  viewerId: string;
+  /** Left out for visitors, who can read but not join in. */
+  viewerId?: string;
 }) {
   const [liked, setLiked] = useState(post.liked);
   const [likes, setLikes] = useState(post.likeCount);
   const [comment, setComment] = useState("");
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
+  const router = useRouter();
   const [comments, addOptimisticComment] = useOptimistic(
     post.comments,
     (current, next: FeedPost["comments"][number]) => [...current, next],
   );
 
   function like() {
+    if (!viewerId) return router.push("/auth");
     const next = !liked;
     setLiked(next);
     setLikes((n) => n + (next ? 1 : -1));
@@ -321,43 +324,45 @@ export function PostCard({
           ))}
         </ul>
       )}
-      <form
-        className="comment-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const text = comment.trim();
-          if (!text) return;
-          setMessage("");
-          setComment("");
-          start(async () => {
-            addOptimisticComment({
-              id: `pending-${Date.now()}`,
-              authorId: viewerId,
-              authorImage: null,
-              authorName: "You",
-              content: text,
-              when: "Just now",
-              canDelete: false,
+      {viewerId && (
+        <form
+          className="comment-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const text = comment.trim();
+            if (!text) return;
+            setMessage("");
+            setComment("");
+            start(async () => {
+              addOptimisticComment({
+                id: `pending-${Date.now()}`,
+                authorId: viewerId,
+                authorImage: null,
+                authorName: "You",
+                content: text,
+                when: "Just now",
+                canDelete: false,
+              });
+              const result = await addCommentAction(post.id, text);
+              if (!result.ok) {
+                setMessage(result.message);
+                setComment(text);
+              }
             });
-            const result = await addCommentAction(post.id, text);
-            if (!result.ok) {
-              setMessage(result.message);
-              setComment(text);
-            }
-          });
-        }}
-      >
-        <input
-          aria-label="Add a comment"
-          placeholder="Add a comment"
-          maxLength={500}
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-        />
-        <button className="button button-small" disabled={pending || !comment.trim()}>
-          Send
-        </button>
-      </form>
+          }}
+        >
+          <input
+            aria-label="Add a comment"
+            placeholder="Add a comment"
+            maxLength={500}
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
+          <button className="button button-small" disabled={pending || !comment.trim()}>
+            Send
+          </button>
+        </form>
+      )}
       {message && (
         <p role="alert" className="error">
           {message}

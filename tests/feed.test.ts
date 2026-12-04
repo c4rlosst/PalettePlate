@@ -45,7 +45,7 @@ describe("feed permissions", () => {
   it("does not touch the database for anonymous or unverified users", async () => {
     const unverified = { ...alice, emailVerified: false };
     for (const actor of [null, unverified]) {
-      await expect(listFeed(actor)).rejects.toThrow();
+      await expect(listFeed(actor, { authorId: "bob" })).rejects.toThrow();
       await expect(
         createPost(actor, { imageId: uuid, content: "hi" }),
       ).rejects.toThrow();
@@ -55,6 +55,14 @@ describe("feed permissions", () => {
       await expect(deletePost(actor, uuid)).rejects.toThrow();
     }
     expect(state.calls).toHaveLength(0);
+  });
+  it("lets visitors read the Feed, published posts only", async () => {
+    await listFeed(null);
+    expect(state.calls[0].sql).toContain("`posts`.`status` = ?");
+    expect(state.calls[0].params).toContain("approved");
+    const sql = state.calls.map((c) => c.sql).join(" ");
+    for (const secret of ["`email`", "`contact_number`", "`role`"])
+      expect(sql).not.toContain(secret);
   });
   it("rejects malformed input before any query", async () => {
     await expect(

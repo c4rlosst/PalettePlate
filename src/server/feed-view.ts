@@ -11,8 +11,8 @@ export const stamp = (date: Date) =>
     minute: "2-digit",
   }).format(date);
 /** Turn database rows into the plain objects the post cards need, including who may delete what. */
-export function toFeedPosts(rows: Row[], actor: Actor): FeedPost[] {
-  const isAdmin = actor.role === "admin";
+export function toFeedPosts(rows: Row[], actor: Actor | null): FeedPost[] {
+  const isAdmin = actor?.role === "admin";
   return rows.map((p) => ({
     id: p.id,
     authorId: p.userId,
@@ -25,7 +25,7 @@ export function toFeedPosts(rows: Row[], actor: Actor): FeedPost[] {
     recipeName: p.recipeName,
     likeCount: p.likeCount,
     liked: p.liked,
-    canDelete: isAdmin || p.userId === actor.id,
+    canDelete: isAdmin || p.userId === actor?.id,
     comments: p.comments.map((c) => ({
       id: c.id,
       authorId: c.userId,
@@ -33,7 +33,7 @@ export function toFeedPosts(rows: Row[], actor: Actor): FeedPost[] {
       authorImage: c.authorImage,
       content: c.content,
       when: stamp(c.createdAt),
-      canDelete: isAdmin || c.userId === actor.id,
+      canDelete: isAdmin || c.userId === actor?.id,
     })),
   }));
 }
