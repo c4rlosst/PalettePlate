@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 /** The group's hand-drawn icons, stored in public/icons. */
 export type DoodleName =
   | "broken-heart"
@@ -79,6 +81,8 @@ export function UtensilsDoodle({
   const handle = "M24 20.5C25 27 23.2 35 24.4 44.5";
   const bowl =
     "M24 3.5C19.4 3.8 17.2 8.4 17.8 13C18.4 17.6 21 20.6 24.2 20.5C27.4 20.4 29.9 17.2 30.3 12.8C30.7 8.2 28.4 3.4 24 3.5Z";
+  // Each copy needs its own filter: one inside a hidden copy would not paint.
+  const filter = `dry-brush-${useId().replace(/[^\w-]/g, "")}`;
   return (
     <svg
       width={size}
@@ -92,11 +96,11 @@ export function UtensilsDoodle({
       className={`doodle ${className}`}
     >
       {/* Roughens every edge, as a dry brush on paper would. */}
-      <filter id="dry-brush" x="-20%" y="-20%" width="140%" height="140%">
+      <filter id={filter} x="-20%" y="-20%" width="140%" height="140%">
         <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" />
         <feDisplacementMap in="SourceGraphic" scale="1.5" />
       </filter>
-      <g filter="url(#dry-brush)">
+      <g filter={`url(#${filter})`}>
         {/* They cross low on the handles, so the two heads stay apart. */}
         <g transform="rotate(-40 24 30)">
           {brush(

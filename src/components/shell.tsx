@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { Doodle, ChefDoodle } from "./doodle";
 import { HeaderMenu } from "./header-menu";
-import { PlateMenu } from "./plate-menu";
+import { PlateMenu, PostPlate } from "./plate-menu";
 export function Shell({
   children,
   active = "Today",
@@ -81,10 +81,10 @@ export function Shell({
             ))}
           </nav>
           <div className="top-actions">
-            <Link href="/log" className="button button-brick button-small">
-              <Doodle name="plus" size={16} className="on-dark" />
-              Log meal
-            </Link>
+            {/* The Feed has its own plate at the bottom, for posting. */}
+            {active !== "Feed" && (
+              <PlateMenu id="plate-menu-top" className="plate-top" />
+            )}
             <Link
               href="/profile"
               className="avatar-link"
@@ -99,18 +99,11 @@ export function Shell({
       </header>
       <main id="main-content">{children}</main>
       {!bare && (
-        <footer className="page-footer">
-          <span>
-            Made for everyday Filipino meals. Small choices, more color, your
-            own pace.
-          </span>
-        </footer>
-      )}
-      {!bare && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
           {tabs.map(({ key, label, href, icon }, index) => (
             <Fragment key={key}>
-              {index === 2 && <PlateMenu />}
+              {index === 2 &&
+                (active === "Feed" ? <PostPlate /> : <PlateMenu />)}
               <Link
                 href={href}
                 aria-current={active === key ? "page" : undefined}

@@ -1,6 +1,13 @@
 "use client";
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BookOpen, ImagePlus, MessageCircle, Trash2, X } from "lucide-react";
 import { Doodle } from "@/components/doodle";
 import { Avatar } from "@/components/avatar";
@@ -46,9 +53,14 @@ export function PostComposer({
   const [recipeId, setRecipeId] = useState("");
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
+  const router = useRouter();
+
+  // Lets go of the preview when it is replaced, or when the page is left.
+  useEffect(() => {
+    if (preview) return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   function choose(next: File | null) {
-    if (preview) URL.revokeObjectURL(preview);
     setFile(next);
     setPreview(next ? URL.createObjectURL(next) : "");
     setMessage("");
@@ -83,10 +95,8 @@ export function PostComposer({
               setMessage(result.message);
               return;
             }
-            choose(null);
-            setCaption("");
-            setRecipeId("");
-            if (input.current) input.current.value = "";
+            // Back to the Feed, where the new post is now at the top.
+            router.push("/feed");
           } catch (e) {
             setMessage(
               e instanceof Error ? e.message : "Something went wrong. Try again.",
@@ -95,7 +105,6 @@ export function PostComposer({
         });
       }}
     >
-      <h2>Share what you cooked</h2>
       {preview ? (
         <div className="composer-preview">
           {/* eslint-disable-next-line @next/next/no-img-element */}

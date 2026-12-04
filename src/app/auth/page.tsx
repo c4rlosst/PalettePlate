@@ -17,9 +17,6 @@ export default function Auth() {
         </span>
       </Link>
       <AuthForm />
-      <p className="auth-foot">
-        Made for everyday Filipino meals. Small choices, at your own pace.
-      </p>
     </main>
   );
 }
