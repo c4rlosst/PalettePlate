@@ -2,7 +2,7 @@ import "dotenv/config";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { eq, inArray } from "drizzle-orm";
 import { getDb } from "../src/db";
-import { user, preferences, foods, entries } from "../src/db/schema";
+import { user, preferences, foods, entries, images } from "../src/db/schema";
 import {
   logMeal,
   dailyEntries,
@@ -11,6 +11,8 @@ import {
   saveProfile,
   getProfile,
   createRecipe,
+  updateRecipe,
+  getRecipe,
   deleteRecipe,
 } from "../src/server/data";
 import { manilaDay } from "../src/lib/rainbow";
@@ -129,6 +131,53 @@ describe.skipIf(!enabled)("real MySQL account isolation", () => {
     await deleteEntry(bob, id);
     await deleteRecipe(cook, recipeId);
     await deleteRecipe(cook, bare);
+  });
+  it("attaches, keeps, replaces and removes a recipe photo", async () => {
+    const cook = { ...bob, role: "admin" };
+    const upload = async (ownerId: string) => {
+      const id = crypto.randomUUID();
+      await getDb()
+        .insert(images)
+        .values({
+          id,
+          ownerId,
+          path: `recipes/${ownerId}/${id}.jpg`,
+          mimeType: "image/jpeg",
+          size: 1,
+        });
+      return id;
+    };
+    const stored = (id: string) =>
+      getDb().select().from(images).where(eq(images.id, id));
+    const dish = {
+      name: "Isolation photo dish",
+      mealType: "dinner",
+      sections: [{ items: [{ item: "water", foodId: "" }] }],
+    };
+    const [first, second, third, foreign] = [
+      await upload(bob.id),
+      await upload(bob.id),
+      await upload(bob.id),
+      await upload(alice.id),
+    ];
+    await expect(
+      createRecipe(cook, { ...dish, imageId: foreign }),
+    ).rejects.toThrow("not available");
+    const id = await createRecipe(cook, { ...dish, imageId: first });
+    const photo = async () => (await getRecipe(cook, id)).imageId;
+    expect(await photo()).toBe(first);
+    await updateRecipe(cook, id, dish);
+    expect(await photo()).toBe(first);
+    await updateRecipe(cook, id, { ...dish, imageId: second });
+    expect(await photo()).toBe(second);
+    expect(await stored(first)).toHaveLength(0);
+    await updateRecipe(cook, id, { ...dish, imageId: "" });
+    expect(await photo()).toBeNull();
+    expect(await stored(second)).toHaveLength(0);
+    await updateRecipe(cook, id, { ...dish, imageId: third });
+    await deleteRecipe(cook, id);
+    expect(await stored(third)).toHaveLength(0);
+    await getDb().delete(images).where(eq(images.id, foreign));
   });
   it("keeps all imported nutritional values null and flagged", async () => {
     const data = await getDb().select().from(foods);

@@ -26,16 +26,19 @@ export async function GET(
       mimeType: images.mimeType,
       ownerId: images.ownerId,
       postId: images.postId,
+      recipeId: images.recipeId,
     })
     .from(images)
     .where(eq(images.id, id))
     .limit(1);
   if (!image) return notFound();
   // Visible to its owner and to admins. The Feed is public, so anyone may see a
-  // profile picture, or a photo once it is attached to a published post.
+  // profile picture, or a photo once it is attached to a published post. Recipe
+  // photos are for members, like the cookbook itself.
   let allowed =
     member?.id === image.ownerId ||
     member?.role === "admin" ||
+    (!!member && !!image.recipeId) ||
     image.path.startsWith("avatars/");
   if (!allowed && image.postId) {
     const [post] = await db

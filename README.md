@@ -18,9 +18,11 @@ Use `npm run db:dump`. Dumps go to ignored `backups/`. To restore intentionally:
 
 App data queries live in `src/server/data.ts`; each operation requires a verified actor and scopes reads/writes to their ID. Auth-library persistence is handled by its Drizzle adapter. Browser requests cannot set roles. Sessions and rate limits live in MySQL. Passwords use Argon2id. Production HTTPS uses Secure, httpOnly, SameSite=Lax cookies; local HTTP must use non-Secure cookies. Codes are hashed in the database. URL-based verification/reset endpoints are disabled. React escapes user text. Server actions use Zod and Next.js origin checks. CSP currently allows inline scripts required by the framework; move to per-request nonces before publishing.
 
-This is not the entire MVP. Recipe photos, a moderation queue, and full Tagalog copy remain unfinished. Friends and shares remain stretch goals.
+This is not the entire MVP. A moderation queue and full Tagalog copy remain unfinished. Friends and shares remain stretch goals.
 
 **Logging meals.** The food list on `/log` filters by color and by type (fruits, vegetables, grains, nuts) and also lists the cookbook's recipes. Logging a recipe records the recipe plus the foods its ingredients are linked to, so a recipe with no linked ingredient cannot be logged. Every food has its own drawing in `src/components/food-icons/`.
+
+**Recipe photos.** Admins can add one photo to a recipe; it is stored in the same private bucket as feed photos and replaced or removed when the recipe is saved. Many starter recipes come with a freely licensed stock photo, credited on the recipe page ([docs/recipe-photos.md](docs/recipe-photos.md)). A recipe with neither shows a plate drawn from its own ingredients.
 
 **Starter recipes.** `npm run db:seed-recipes` adds 38 Filipino recipes to the cookbook. Their source and how ingredients are linked to foods are described in [docs/recipe-list.md](docs/recipe-list.md).
 

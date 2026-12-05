@@ -158,11 +158,10 @@ export function RecipesSkeleton() {
         text="Filipino dishes with every ingredient and step."
       />
       <div className="recipe-grid">
-        {[0, 1, 2].map((n) => (
+        {[0, 1, 2, 3].map((n) => (
           <div key={n} className="skeleton-card">
-            <Bone w={70} h={14} />
+            <Bone h={130} r={18} />
             <Bone w="75%" h={22} />
-            <Bone />
             <Bone w="55%" />
           </div>
         ))}
@@ -177,9 +176,9 @@ export function RecipeSkeleton() {
       <Loading />
       <div className="recipe-detail skeleton-lines">
         <Bone w={110} h={14} />
+        <Bone h={220} r={28} />
         <Bone w="65%" h={38} />
         <Bone w="90%" />
-        <Bone h={180} r={28} />
         <Bone h={180} r={28} />
       </div>
     </Shell>

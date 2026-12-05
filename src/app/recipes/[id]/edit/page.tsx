@@ -43,6 +43,7 @@ export default async function EditRecipe({
     mealType: data.recipe.mealType,
     description: data.recipe.description,
     instructions: data.recipe.instructions ?? "",
+    imageId: data.imageId ?? "",
     sections,
   };
   return (

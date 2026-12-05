@@ -2,11 +2,17 @@ import Link from "next/link";
 import { BookOpen, Plus } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { Setup } from "@/components/setup";
+import { RecipeVisual } from "@/components/recipe-visual";
 import { pageActor } from "@/server/page-access";
 import { listRecipes } from "@/server/data";
 import { colourLabels } from "@/lib/rainbow";
 export const dynamic = "force-dynamic";
-export default async function Recipes() {
+const meals = ["breakfast", "lunch", "dinner", "snack"] as const;
+export default async function Recipes({
+  searchParams,
+}: {
+  searchParams: Promise<{ meal?: string }>;
+}) {
   const actor = await pageActor();
   if (!actor)
     return (
@@ -14,11 +20,14 @@ export default async function Recipes() {
         <Setup />
       </Shell>
     );
-  const list = await listRecipes(actor);
+  const asked = (await searchParams).meal;
+  const meal = meals.find((m) => m === asked);
+  const all = await listRecipes(actor);
+  const list = meal ? all.filter((r) => r.mealType === meal) : all;
   const isAdmin = actor.role === "admin";
   return (
     <Shell active="Recipes">
-      <div className="page-heading">
+      <div className="page-heading recipes-heading">
         <div>
           <h1>Recipes</h1>
           <p>Filipino dishes with every ingredient and step.</p>
@@ -30,29 +39,54 @@ export default async function Recipes() {
           </Link>
         )}
       </div>
+      {all.length > 0 && (
+        <nav className="kind-tabs" aria-label="Filter by meal">
+          {[undefined, ...meals].map((value) => (
+            <Link
+              key={value ?? "all"}
+              href={value ? `/recipes?meal=${value}` : "/recipes"}
+              aria-current={value === meal ? "page" : undefined}
+              className="capitalize"
+              scroll={false}
+            >
+              {value ?? "All"}
+            </Link>
+          ))}
+        </nav>
+      )}
       {list.length ? (
         <div className="recipe-grid">
-          {list.map((r) => (
+          {list.map((r, index) => (
             <Link href={`/recipes/${r.id}`} className="recipe-card" key={r.id}>
-              <span className="recipe-meal" data-meal={r.mealType}>
-                {r.mealType}
+              <span className="recipe-thumb">
+                <RecipeVisual
+                  name={r.name}
+                  imageId={r.imageId}
+                  art={r.art}
+                  lazy={index > 5}
+                />
+                <span className="recipe-meal" data-meal={r.mealType}>
+                  {r.mealType}
+                </span>
               </span>
-              <h2>{r.name}</h2>
-              {r.description && <p>{r.description}</p>}
-              <div className="recipe-meta">
-                <span>
-                  {r.ingredientCount}{" "}
-                  {r.ingredientCount === 1 ? "ingredient" : "ingredients"}
-                </span>
-                <span className="recipe-dots">
-                  {r.colours.map((c) => (
-                    <i
-                      key={c}
-                      className={`mini-dot ${c}`}
-                      title={colourLabels[c]}
-                    />
-                  ))}
-                </span>
+              <div className="recipe-body">
+                <h2>{r.name}</h2>
+                {r.description && <p>{r.description}</p>}
+                <div className="recipe-meta">
+                  <span>
+                    {r.ingredientCount}{" "}
+                    {r.ingredientCount === 1 ? "ingredient" : "ingredients"}
+                  </span>
+                  <span className="recipe-dots">
+                    {r.colours.map((c) => (
+                      <i
+                        key={c}
+                        className={`mini-dot ${c}`}
+                        title={colourLabels[c]}
+                      />
+                    ))}
+                  </span>
+                </div>
               </div>
             </Link>
           ))}
@@ -62,15 +96,15 @@ export default async function Recipes() {
           <span className="empty-icon">
             <BookOpen size={28} />
           </span>
-          <h3>No recipes yet.</h3>
+          <h3>{meal ? `No ${meal} recipes yet.` : "No recipes yet."}</h3>
           <p>
             {isAdmin
-              ? "Add the first dish, with its ingredients and steps."
+              ? "Add a dish, with its ingredients and steps."
               : "New recipes will show up here soon."}
           </p>
           {isAdmin && (
             <Link href="/recipes/new" className="button">
-              Write the first recipe
+              Write a recipe
             </Link>
           )}
         </div>

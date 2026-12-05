@@ -1,5 +1,16 @@
 import "server-only";
-import { and, asc, eq, gte, lt, like, or, inArray, desc } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  gte,
+  lt,
+  like,
+  or,
+  inArray,
+  desc,
+  isNull,
+} from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import {
@@ -11,7 +22,10 @@ import {
   recipes,
   recipeIngredients,
   user,
+  images,
 } from "@/db/schema";
+import { plateFoods } from "@/lib/recipe-art";
+import { deleteImage } from "./storage";
 import { colours, dayBounds, manilaDay } from "@/lib/rainbow";
 import { mealTypes } from "@/lib/meals";
 import {
@@ -233,6 +247,8 @@ const recipeInput = z.object({
   description: z.string().trim().max(2000).default(""),
   instructions: z.string().trim().max(8000).default(""),
   mealType: z.enum(["breakfast", "lunch", "dinner", "snack"]),
+  // Left out: keep the photo as it is. Empty: take it away.
+  imageId: z.union([z.string().uuid(), z.literal("")]).optional(),
   sections: z
     .array(
       z.object({
@@ -291,6 +307,49 @@ async function saveIngredients(
     })),
   );
 }
+// Gives a recipe the photo an admin chose, and returns the files it replaced.
+async function setRecipePhoto(
+  tx: Tx,
+  recipeId: string,
+  adminId: string,
+  imageId: string | undefined,
+) {
+  if (imageId === undefined) return [];
+  const current = await tx
+    .select({ id: images.id, path: images.path })
+    .from(images)
+    .where(eq(images.recipeId, recipeId));
+  if (imageId && !current.some((i) => i.id === imageId)) {
+    const [upload] = await tx
+      .select({ id: images.id })
+      .from(images)
+      .where(
+        and(
+          eq(images.id, imageId),
+          eq(images.ownerId, adminId),
+          isNull(images.postId),
+          isNull(images.recipeId),
+          like(images.path, "recipes/%"),
+        ),
+      )
+      .limit(1);
+    if (!upload) throw new Error("That photo is not available. Upload it again.");
+    await tx.update(images).set({ recipeId }).where(eq(images.id, imageId));
+  }
+  const old = current.filter((i) => i.id !== imageId);
+  if (old.length)
+    await tx.delete(images).where(
+      inArray(
+        images.id,
+        old.map((i) => i.id),
+      ),
+    );
+  return old.map((i) => i.path);
+}
+// A file left behind in storage is harmless; the record of it is already gone.
+async function discardFiles(paths: string[]) {
+  await Promise.all(paths.map((path) => deleteImage(path).catch(() => {})));
+}
 export async function createRecipe(actor: Actor | null, input: unknown) {
   requireAdmin(actor);
   const data = recipeInput.parse(input);
@@ -307,6 +366,7 @@ export async function createRecipe(actor: Actor | null, input: unknown) {
       mealType: data.mealType,
     });
     await saveIngredients(tx, id, lines);
+    await setRecipePhoto(tx, id, authorId, data.imageId);
   });
   return id;
 }
@@ -319,7 +379,8 @@ export async function updateRecipe(
   const recipeId = z.string().uuid().parse(id);
   const data = recipeInput.parse(input);
   const lines = recipeLines(data);
-  await getDb().transaction(async (tx) => {
+  const adminId = actor.id;
+  const replaced = await getDb().transaction(async (tx) => {
     const [existing] = await tx
       .select({ id: recipes.id })
       .from(recipes)
@@ -339,7 +400,9 @@ export async function updateRecipe(
       .delete(recipeIngredients)
       .where(eq(recipeIngredients.recipeId, recipeId));
     await saveIngredients(tx, recipeId, lines);
+    return setRecipePhoto(tx, recipeId, adminId, data.imageId);
   });
+  await discardFiles(replaced);
   return recipeId;
 }
 export async function listRecipes(actor: Actor | null) {
@@ -360,6 +423,7 @@ export async function listRecipes(actor: Actor | null) {
   const lines = await db
     .select({
       recipeId: recipeIngredients.recipeId,
+      foodId: recipeIngredients.foodId,
       colour: foods.colour,
       category: foods.category,
     })
@@ -370,11 +434,23 @@ export async function listRecipes(actor: Actor | null) {
         recipeIngredients.recipeId,
         mine.map((r) => r.id),
       ),
+    )
+    .orderBy(asc(recipeIngredients.position));
+  const photos = await db
+    .select({ id: images.id, recipeId: images.recipeId })
+    .from(images)
+    .where(
+      inArray(
+        images.recipeId,
+        mine.map((r) => r.id),
+      ),
     );
   return mine.map((r) => {
     const own = lines.filter((l) => l.recipeId === r.id);
     return {
       ...r,
+      imageId: photos.find((p) => p.recipeId === r.id)?.id ?? null,
+      art: plateFoods(own),
       ingredientCount: own.length,
       colours: [
         ...new Set(
@@ -414,7 +490,12 @@ export async function getRecipe(actor: Actor | null, input: unknown) {
     .leftJoin(foods, eq(foods.id, recipeIngredients.foodId))
     .where(eq(recipeIngredients.recipeId, id))
     .orderBy(asc(recipeIngredients.position));
-  return { recipe, ingredients };
+  const [photo] = await db
+    .select({ id: images.id })
+    .from(images)
+    .where(eq(images.recipeId, id))
+    .limit(1);
+  return { recipe, ingredients, imageId: photo?.id ?? null };
 }
 export async function deleteRecipe(actor: Actor | null, input: unknown) {
   requireAdmin(actor);
@@ -435,7 +516,12 @@ export async function deleteRecipe(actor: Actor | null, input: unknown) {
     throw new Error(
       "This recipe is part of a logged meal, so it cannot be deleted yet.",
     );
-  await db.delete(recipes).where(eq(recipes.id, id));
+  const photos = await db.transaction(async (tx) => {
+    const paths = await setRecipePhoto(tx, id, actor.id, "");
+    await tx.delete(recipes).where(eq(recipes.id, id));
+    return paths;
+  });
+  await discardFiles(photos);
 }
 export async function getProfile(actor: Actor | null) {
   requireVerified(actor);

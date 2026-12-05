@@ -7,6 +7,7 @@ import {
   updateRecipeAction,
   deleteRecipeAction,
 } from "@/app/actions";
+import { RecipePhotoField } from "@/components/recipe-photo-field";
 import { colourLabels, type Colour } from "@/lib/rainbow";
 
 type FoodOption = {
@@ -25,6 +26,7 @@ export type RecipeInitial = {
   mealType: string;
   description: string;
   instructions: string;
+  imageId: string;
   sections: {
     title: string;
     items: { amount: string; item: string; foodId: string }[];
@@ -60,6 +62,8 @@ export function RecipeForm({
       items: s.items.map((i) => ({ key: ++k, ...i })),
     }));
   });
+  const [imageId, setImageId] = useState(initial?.imageId ?? "");
+  const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -126,6 +130,7 @@ export function RecipeForm({
           mealType,
           description,
           instructions,
+          imageId,
           sections: sections
             .map((s) => ({
               title: s.title,
@@ -187,6 +192,11 @@ export function RecipeForm({
           onChange={(e) => setDescription(e.target.value)}
         />
       </label>
+      <RecipePhotoField
+        value={imageId}
+        onChange={setImageId}
+        onBusy={setUploading}
+      />
 
       <h2 className="form-heading">Ingredients</h2>
       {sections.map((section) => (
@@ -303,7 +313,7 @@ export function RecipeForm({
         <span>
           {filled} {filled === 1 ? "ingredient" : "ingredients"}
         </span>
-        <button className="button" disabled={pending || !filled}>
+        <button className="button" disabled={pending || uploading || !filled}>
           {pending
             ? "Saving…"
             : initial
