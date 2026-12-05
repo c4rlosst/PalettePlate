@@ -22,6 +22,8 @@ This is not the entire MVP. Recipe photos, a moderation queue, and full Tagalog 
 
 **Logging meals.** The food list on `/log` filters by color and by type (fruits, vegetables, grains, nuts) and also lists the cookbook's recipes. Logging a recipe records the recipe plus the foods its ingredients are linked to, so a recipe with no linked ingredient cannot be logged. Every food has its own drawing in `src/components/food-icons/`.
 
+**Starter recipes.** `npm run db:seed-recipes` adds 38 Filipino recipes to the cookbook. Their source and how ingredients are linked to foods are described in [docs/recipe-list.md](docs/recipe-list.md).
+
 **Home screen and drawings.** Home shows a plate divided by the colors eaten on the chosen day, a date strip and calendar for earlier days (`/?day=YYYY-MM-DD`), and one card per meal. The hand-drawn icons are in `public/icons/` and are used through `src/components/doodle.tsx`; the chef icon there is a temporary stand-in.
 
 **Calendar and reminders.** `/calendar` shows logged days and upcoming reminders; `/calendar/remind` sets one, optionally repeating. Reminders are private to their owner. The app sends no notifications itself: each reminder downloads as a calendar file, and the phone's own calendar does the alerting, so deleting a reminder here does not remove a copy already added to the phone. Migration `0004_reminders` (the `reminders` table and the "Others" meal type) must be applied to a database before this code runs against it.
