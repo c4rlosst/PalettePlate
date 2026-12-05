@@ -29,6 +29,10 @@ erDiagram
   posts |o--o{ images : "shows"
   recipes |o--o{ images : "shows"
   users ||--o{ reminders : "sets"
+  reminders ||--o{ reminder_recipes : "plans"
+  recipes ||--o{ reminder_recipes : "is planned in"
+  reminders ||--o{ reminder_foods : "plans"
+  foods ||--o{ reminder_foods : "is planned in"
 
   users {
     varchar id PK
@@ -71,7 +75,7 @@ erDiagram
     varchar filipino_name
     varchar english_name
     enum colour
-    enum category "fruit, vegetable, grain"
+    enum category "fruit, vegetable, grain, nut"
     boolean archived
   }
   user_food_preferences {
@@ -115,6 +119,14 @@ erDiagram
     enum repeat_every "none, daily, weekly, monthly"
     int alert_minutes "nullable"
   }
+  reminder_recipes {
+    varchar reminder_id PK, FK
+    varchar recipe_id PK, FK
+  }
+  reminder_foods {
+    varchar reminder_id PK, FK
+    varchar food_id PK, FK
+  }
   entry_foods {
     varchar entry_id PK, FK
     varchar food_id PK, FK
@@ -157,8 +169,8 @@ erDiagram
 
 - **`users` is the hub.** Almost everything a person does hangs off it, and deleting a user cascades to their sessions, meals, posts, comments and hearts. Their uploaded `images` are the exception: those are restricted, so the files are cleaned up first.
 - **Food log:** `entries` is one meal. `entry_foods` and `entry_recipes` are its join tables. `entry_foods` copies the food's color and category when logged, so history stays right if a food is later reclassified.
-- **Reminders:** each belongs to one person and is deleted with them. Repeats are worked out from `starts_at`, not stored as rows.
+- **Reminders:** each belongs to one person and is deleted with them. Repeats are worked out from `starts_at`, not stored as rows. `reminder_recipes` and `reminder_foods` list what to eat then.
 - **Cookbook:** `recipes` are written by admins. `recipe_ingredients` is free text, with an optional link to `foods`.
 - **Feed:** `posts` have `comments` and `reactions`. A post's photo is a row in `images` pointing at it, and an avatar is an `images` row with no post, referenced from `users.image`.
 - **Standalone tables:** `verifications` (email codes) and `rate_limits` have no foreign keys.
-- **Deletes:** A recipe can't be deleted while a meal uses it, and a food can't be deleted while a meal or recipe uses it (`restrict`). A deleted recipe leaves its posts in place (`set null`).
+- **Deletes:** A recipe can't be deleted while a meal uses it, and a food can't be deleted while a meal, recipe or reminder uses it (`restrict`). A deleted recipe leaves its posts in place (`set null`).

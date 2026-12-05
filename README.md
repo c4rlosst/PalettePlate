@@ -6,7 +6,7 @@ A local-first Filipino food tracker. Next.js App Router, TypeScript, Tailwind, M
 
 The food list is `scripts/foods.csv`: 241 fruits, vegetables, grains and nuts supplied by the client. [docs/food-list.md](docs/food-list.md) records how it was cleaned and which entries still need the client's answer. The list names no original reference, and each stored row says so.
 
-`npm run db:seed` makes the database match the file: it adds new foods, updates the names, color and type of existing ones, and hides (archives) foods that are no longer listed. Nothing is deleted, so likes and past meals stay attached; past meals keep the color recorded when they were logged. To change the list, edit the CSV and keep each food's `id`. Grains and nuts are searchable but do not count toward the rainbow. Nutritional values are null and flagged; do not invent values or scrape restricted PhilFCT data.
+`npm run db:seed` makes the database match the file: it adds new foods, updates the names, color and type of existing ones, and hides (archives) foods that are no longer listed. Nothing is deleted, so likes and past meals stay attached; past meals keep the color recorded when they were logged. To change the list, edit the CSV and keep each food's `id`. Grains and nuts are searchable but do not count toward the rainbow. Nutritional values are empty because they are unknown; do not invent values or scrape restricted PhilFCT data.
 
 ## Database changes and backups
 

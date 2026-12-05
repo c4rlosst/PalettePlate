@@ -224,13 +224,12 @@ describe.skipIf(!enabled)("real MySQL account isolation", () => {
     expect((await mine()).recipes).toEqual([]);
     await deleteReminder(alice, id);
   });
-  it("keeps all imported nutritional values null and flagged", async () => {
+  it("keeps all imported nutritional values empty", async () => {
     const data = await getDb().select().from(foods);
     expect(data.length).toBeGreaterThan(0);
     expect(
       data.every(
         (f) =>
-          f.nutritionMissing &&
           f.energyKcal === null &&
           f.proteinG === null &&
           f.fibreG === null,

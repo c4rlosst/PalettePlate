@@ -110,7 +110,6 @@ export const foods = mysqlTable(
     proteinG: decimal("protein_g", { precision: 9, scale: 2 }),
     fibreG: decimal("fibre_g", { precision: 9, scale: 2 }),
     source: text("source").notNull(),
-    nutritionMissing: boolean("nutrition_missing").notNull().default(true),
     archived: boolean("archived").notNull().default(false),
   },
   (t) => [

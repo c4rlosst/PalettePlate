@@ -50,7 +50,7 @@ async function main() {
         );
     });
     console.log(
-      `Food list applied: ${list.length} foods. Nutritional values are unknown and flagged.`,
+      `Food list applied: ${list.length} foods. Nutritional values are unknown and left empty.`,
     );
   } finally {
     await connection.end();

@@ -35,7 +35,6 @@ export function cleanFoods() {
       colour,
       category,
       source,
-      nutritionMissing: true,
       energyKcal: null,
       proteinG: null,
       fibreG: null,
