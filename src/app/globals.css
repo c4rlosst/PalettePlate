@@ -733,33 +733,8 @@ input[type="search"] {
   gap: 18px;
   padding: 24px 16px 32px;
 }
-/* The card is blue to sign in, and white to create an account. */
+/* The card is white to sign in, and blue to create an account. */
 .auth-card {
-  --text: var(--paper);
-  --soft: rgba(255, 253, 247, 0.9);
-  --link: var(--paper);
-  --field: var(--paper);
-  --track: rgba(255, 253, 247, 0.18);
-  --pill: var(--paper);
-  --pill-text: var(--primary-deep);
-  --action: var(--paper);
-  --action-text: var(--primary-deep);
-  --action-hover: var(--sun-soft);
-  --ring: var(--sun);
-  --outline: var(--sun);
-  --sweep: 0.9s cubic-bezier(0.65, 0, 0.35, 1);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  width: 100%;
-  max-width: 460px;
-  background: linear-gradient(-45deg, var(--primary-deep), var(--primary));
-  color: var(--text);
-  border-radius: 36px;
-  padding: 28px 32px 30px;
-  box-shadow: var(--shadow);
-}
-.auth-card.light {
   --text: var(--plate-brown);
   --soft: var(--muted);
   --link: var(--primary);
@@ -772,17 +747,42 @@ input[type="search"] {
   --action-hover: var(--primary-deep);
   --ring: var(--tangerine);
   --outline: var(--primary-deep);
+  --sweep: 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  max-width: 460px;
+  background: white;
+  color: var(--text);
+  border-radius: 36px;
+  padding: 28px 32px 30px;
+  box-shadow: var(--shadow);
 }
-/* A great white circle, waiting off the top corner to slide in. */
+.auth-card.blue {
+  --text: var(--paper);
+  --soft: rgba(255, 253, 247, 0.9);
+  --link: var(--paper);
+  --field: var(--paper);
+  --track: rgba(255, 253, 247, 0.18);
+  --pill: var(--paper);
+  --pill-text: var(--primary-deep);
+  --action: var(--paper);
+  --action-text: var(--primary-deep);
+  --action-hover: var(--sun-soft);
+  --ring: var(--sun);
+  --outline: var(--sun);
+}
+/* A great blue circle, waiting off the top corner to slide in. */
 .auth-wash {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: white;
+  background: linear-gradient(-45deg, var(--primary-deep), var(--primary));
   clip-path: circle(720px at calc(100% + 730px) -160px);
   transition: clip-path var(--sweep);
 }
-.auth-card.light .auth-wash {
+.auth-card.blue .auth-wash {
   clip-path: circle(720px at 50% 30%);
 }
 .auth-card :focus-visible {
@@ -824,7 +824,7 @@ input[type="search"] {
     transform var(--sweep),
     background var(--sweep);
 }
-.auth-card.light .auth-tabs::before {
+.auth-card.blue .auth-tabs::before {
   transform: translateX(calc(100% + 4px));
 }
 .auth-tab {
@@ -833,13 +833,13 @@ input[type="search"] {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--text);
+  color: var(--primary-deep);
   font-size: 15px;
   font-weight: 800;
   transition: color var(--sweep);
 }
-.auth-card.light .auth-tab {
-  color: var(--primary-deep);
+.auth-card.blue .auth-tab {
+  color: var(--text);
 }
 .auth-card .auth-tab[aria-pressed="true"] {
   color: var(--pill-text);
