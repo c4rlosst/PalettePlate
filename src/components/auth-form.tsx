@@ -63,7 +63,8 @@ function Field({
 /*
  * One card for everything: a "Sign in / Create account" switch, then the form
  * for the chosen view. The email-code steps (verify, reset) replace the
- * switch with a back link.
+ * switch with a back link. The card is blue, and white sweeps across it for
+ * creating an account.
  */
 export function AuthForm() {
   const [view, setView] = useState<View>("login");
@@ -171,7 +172,8 @@ export function AuthForm() {
           : "Sign in";
 
   return (
-    <div className="auth-card">
+    <div className={`auth-card ${view === "signup" ? "light" : ""}`}>
+      <span className="auth-wash" aria-hidden="true" />
       <div className="auth-dots" aria-hidden="true">
         {colours.map((c) => (
           <span key={c} className={`mini-dot ${c}`} />
