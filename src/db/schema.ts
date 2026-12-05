@@ -253,6 +253,31 @@ export const reminders = mysqlTable(
   },
   (t) => [index("reminders_user_start_idx").on(t.userId, t.startsAt)],
 );
+// What someone means to eat when a reminder comes round.
+export const reminderRecipes = mysqlTable(
+  "reminder_recipes",
+  {
+    reminderId: varchar("reminder_id", { length: 36 })
+      .notNull()
+      .references(() => reminders.id, { onDelete: "cascade" }),
+    recipeId: varchar("recipe_id", { length: 36 })
+      .notNull()
+      .references(() => recipes.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.reminderId, t.recipeId] })],
+);
+export const reminderFoods = mysqlTable(
+  "reminder_foods",
+  {
+    reminderId: varchar("reminder_id", { length: 36 })
+      .notNull()
+      .references(() => reminders.id, { onDelete: "cascade" }),
+    foodId: varchar("food_id", { length: 36 })
+      .notNull()
+      .references(() => foods.id, { onDelete: "restrict" }),
+  },
+  (t) => [primaryKey({ columns: [t.reminderId, t.foodId] })],
+);
 export const posts = mysqlTable(
   "posts",
   {

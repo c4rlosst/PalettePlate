@@ -7,17 +7,22 @@ import { monthGrid, monthName, shiftMonth } from "@/lib/months";
 import { usualTimes, type MealType } from "@/lib/meals";
 import { alertLabels, alerts, repeatLabels, repeats } from "@/lib/reminders";
 import { MealChecks } from "./meal-checks";
+import { MenuChooser, type MenuFood, type MenuRecipe } from "./menu-chooser";
 
 export function RemindForm({
   recipes,
+  foods,
   today,
   startDay,
 }: {
-  recipes: string[];
+  recipes: MenuRecipe[];
+  foods: MenuFood[];
   today: string;
   startDay: string;
 }) {
   const [title, setTitle] = useState("");
+  const [recipeIds, setRecipeIds] = useState<string[]>([]);
+  const [foodIds, setFoodIds] = useState<string[]>([]);
   const [mealType, setMealType] = useState<MealType>("dinner");
   const [day, setDay] = useState(startDay);
   const [month, setMonth] = useState(startDay.slice(0, 7));
@@ -28,6 +33,15 @@ export function RemindForm({
   const [message, setMessage] = useState("");
   const [saving, start] = useTransition();
   const router = useRouter();
+  const count = (n: number, word: string) =>
+    n ? `${n} ${word}${n === 1 ? "" : "s"}` : "";
+  const chosen = [
+    count(recipeIds.length, "recipe"),
+    count(foodIds.length, "food"),
+  ]
+    .filter(Boolean)
+    .join(" and ");
+  const ready = Boolean(title.trim() || chosen);
   const longDay = new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC",
     weekday: "long",
@@ -49,6 +63,8 @@ export function RemindForm({
             time,
             repeat,
             alert,
+            recipeIds,
+            foodIds,
           });
           if (!result.ok) {
             setMessage(result.message);
@@ -60,20 +76,16 @@ export function RemindForm({
     >
       <input
         className="recipe-name"
-        required
         maxLength={160}
-        list="cookbook"
-        placeholder="Recipe name"
-        aria-label="Recipe name"
+        placeholder="Reminder name (optional)"
+        aria-label="Reminder name, optional"
         autoComplete="off"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.preventDefault();
+        }}
       />
-      <datalist id="cookbook">
-        {recipes.map((name) => (
-          <option key={name} value={name} />
-        ))}
-      </datalist>
 
       <MealChecks
         dots
@@ -82,6 +94,16 @@ export function RemindForm({
           setMealType(type);
           if (!timeChosen) setTime(usualTimes[type]);
         }}
+      />
+
+      <MenuChooser
+        recipes={recipes}
+        foods={foods}
+        mealType={mealType}
+        recipeIds={recipeIds}
+        foodIds={foodIds}
+        onRecipes={setRecipeIds}
+        onFoods={setFoodIds}
       />
 
       <fieldset className="sheet-section">
@@ -177,8 +199,11 @@ export function RemindForm({
       </p>
 
       <div className="action-bar">
-        <p role="status">{message}</p>
-        <button className="big-button" disabled={saving || !title.trim()}>
+        <p role="status">
+          {message ||
+            (chosen ? `${chosen} chosen` : "Choose something to eat")}
+        </p>
+        <button className="big-button" disabled={saving || !ready}>
           {saving ? "Saving…" : "Set my reminder"}
         </button>
       </div>

@@ -5,10 +5,18 @@ import { PlateChart } from "@/components/home/plate-chart";
 import { DayStrip } from "@/components/home/day-strip";
 import { MealCard } from "@/components/home/meal-card";
 import { JoinCard } from "@/components/join-card";
+import { ReminderList } from "@/components/reminder-list";
 import { mealTypes } from "@/lib/meals";
 import { manilaDay, pickDay, rainbowDay } from "@/lib/rainbow";
 import { currentActor } from "@/server/session";
-import { dailyEntries, browseFoods, getProfile } from "@/server/data";
+import {
+  dailyEntries,
+  browseFoods,
+  getProfile,
+  listRecipes,
+} from "@/server/data";
+import { listReminders } from "@/server/reminders";
+import { upcomingReminders } from "@/lib/reminders";
 export const dynamic = "force-dynamic";
 export default async function Home({
   searchParams,
@@ -28,13 +36,19 @@ export default async function Home({
   }
   let rows: Awaited<ReturnType<typeof dailyEntries>> = [];
   let liked: Awaited<ReturnType<typeof browseFoods>> = [];
+  let reminders: Awaited<ReturnType<typeof listReminders>> = [];
+  let cookbook: Awaited<ReturnType<typeof listRecipes>> = [];
   let name = "";
   if (actor?.emailVerified) {
     try {
-      [rows, liked] = await Promise.all([
+      [rows, liked, reminders] = await Promise.all([
         dailyEntries(actor, day),
         browseFoods(actor, {}),
+        listReminders(actor),
       ]);
+      // Pictures for the chosen recipes.
+      if (reminders.some((r) => r.recipes.length))
+        cookbook = await listRecipes(actor);
       name = (await getProfile(actor))?.name.split(" ")[0] || "";
     } catch {
       unavailable = true;
@@ -51,6 +65,7 @@ export default async function Home({
         rainbow.missing.includes(f.colour),
     )
     .slice(0, 4);
+  const upcoming = upcomingReminders(reminders, today);
   const shortDate = new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC",
     weekday: "short",
@@ -126,6 +141,24 @@ export default async function Home({
                     <MealCard key={type} type={type} rows={rows} day={day} />
                   ))}
               </div>
+              {isToday && upcoming.length > 0 && (
+                <aside
+                  className="upcoming home-reminders"
+                  aria-labelledby="reminders-title"
+                >
+                  <h3 id="reminders-title">Your reminders</h3>
+                  <ReminderList
+                    reminders={upcoming.slice(0, 3)}
+                    cookbook={cookbook}
+                    today={today}
+                  />
+                  <Link href="/calendar" className="text-link">
+                    {upcoming.length > 3
+                      ? `See all ${upcoming.length} reminders`
+                      : "Open My Calendar"}
+                  </Link>
+                </aside>
+              )}
               {isToday && !rainbow.complete && (
                 <aside className="color-ideas">
                   <h3>Add some color</h3>

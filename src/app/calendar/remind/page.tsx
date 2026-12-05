@@ -3,7 +3,7 @@ import { Setup } from "@/components/setup";
 import { PageTop } from "@/components/page-top";
 import { RemindForm } from "@/components/remind-form";
 import { pageActor } from "@/server/page-access";
-import { listRecipes } from "@/server/data";
+import { browseFoods, listRecipes } from "@/server/data";
 import { manilaDay, shiftDay } from "@/lib/rainbow";
 export const dynamic = "force-dynamic";
 export default async function Remind({
@@ -26,7 +26,10 @@ export default async function Remind({
     !Number.isNaN(Date.parse(`${asked}T00:00:00Z`)) &&
     shiftDay(asked, 0) === asked &&
     asked >= today;
-  const recipes = await listRecipes(actor);
+  const [recipes, foods] = await Promise.all([
+    listRecipes(actor),
+    browseFoods(actor, {}),
+  ]);
   return (
     <Shell active="Calendar" bare>
       <div className="sheet-page">
@@ -36,7 +39,17 @@ export default async function Remind({
           backLabel="Back to My Calendar"
         />
         <RemindForm
-          recipes={recipes.map((r) => r.name)}
+          recipes={recipes.map(
+            ({ id, name, mealType, imageId, art, colours }) => ({
+              id,
+              name,
+              mealType,
+              imageId,
+              art,
+              colours,
+            }),
+          )}
+          foods={foods}
           today={today}
           startDay={valid ? asked : shiftDay(today, 1)}
         />

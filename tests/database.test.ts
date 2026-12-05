@@ -15,6 +15,11 @@ import {
   getRecipe,
   deleteRecipe,
 } from "../src/server/data";
+import {
+  createReminder,
+  listReminders,
+  deleteReminder,
+} from "../src/server/reminders";
 import { manilaDay } from "../src/lib/rainbow";
 const enabled = process.env.RUN_DB_TESTS === "1";
 const alice = { id: crypto.randomUUID(), role: "user", emailVerified: true };
@@ -178,6 +183,46 @@ describe.skipIf(!enabled)("real MySQL account isolation", () => {
     await deleteRecipe(cook, id);
     expect(await stored(third)).toHaveLength(0);
     await getDb().delete(images).where(eq(images.id, foreign));
+  });
+  it("keeps the recipes and foods chosen for a reminder", async () => {
+    const cook = { ...bob, role: "admin" };
+    const recipeId = await createRecipe(cook, {
+      name: "Isolation reminder dish",
+      mealType: "lunch",
+      sections: [{ items: [{ item: "water", foodId: "" }] }],
+    });
+    const base = {
+      mealType: "lunch",
+      date: "2030-01-01",
+      time: "12:00",
+      repeat: "none",
+      alert: "10",
+    };
+    await expect(
+      createReminder(alice, { ...base, foodIds: ["not-a-food"] }),
+    ).rejects.toThrow("unavailable");
+    await expect(
+      createReminder(alice, { ...base, recipeIds: [crypto.randomUUID()] }),
+    ).rejects.toThrow("gone");
+    const id = await createReminder(alice, {
+      ...base,
+      recipeIds: [recipeId],
+      foodIds: ["kalabasa", "kalabasa", "kamatis"],
+    });
+    const mine = async () =>
+      (await listReminders(alice)).find((r) => r.id === id)!;
+    expect((await mine()).recipes.map((r) => r.name)).toEqual([
+      "Isolation reminder dish",
+    ]);
+    expect((await mine()).foods.map((f) => f.id).sort()).toEqual([
+      "kalabasa",
+      "kamatis",
+    ]);
+    expect(await listReminders(bob)).toEqual([]);
+    // A deleted recipe leaves the reminder standing without it.
+    await deleteRecipe(cook, recipeId);
+    expect((await mine()).recipes).toEqual([]);
+    await deleteReminder(alice, id);
   });
   it("keeps all imported nutritional values null and flagged", async () => {
     const data = await getDb().select().from(foods);

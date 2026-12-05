@@ -7,7 +7,13 @@ import {
   shiftDay,
   type Colour,
 } from "../src/lib/rainbow";
-import { occursOn, nextDay, toCalendarFile } from "../src/lib/reminders";
+import {
+  occursOn,
+  nextDay,
+  reminderName,
+  toCalendarFile,
+  upcomingReminders,
+} from "../src/lib/reminders";
 import { monthGrid, shiftMonth } from "../src/lib/months";
 describe("rainbow day", () => {
   const food = (colour: Colour, category = "vegetable") => ({
@@ -90,6 +96,24 @@ describe("reminders", () => {
     expect(nextDay("2026-12-01", "weekly", "2026-12-03")).toBe("2026-12-08");
     expect(nextDay("2026-10-31", "monthly", "2026-11-01")).toBe("2026-12-31");
   });
+  it("lists what is still to come, soonest first", () => {
+    const at = (id: string, when: string, repeat: "none" | "daily") => ({
+      id,
+      startsAt: new Date(when),
+      repeat,
+    });
+    const list = upcomingReminders(
+      [
+        at("over", "2026-12-01T04:00:00Z", "none"),
+        at("tomorrow", "2026-12-04T00:00:00Z", "none"),
+        at("tonight", "2026-12-03T11:00:00Z", "none"),
+        // Started days ago; today's turn is at noon, before tonight's.
+        at("noon", "2026-11-28T04:00:00Z", "daily"),
+      ],
+      "2026-12-03",
+    );
+    expect(list.map((r) => r.id)).toEqual(["noon", "tonight", "tomorrow"]);
+  });
   it("writes a calendar file in Philippine time with safe text", () => {
     const file = toCalendarFile({
       id: "abc",
@@ -108,6 +132,30 @@ describe("reminders", () => {
       String.raw`SUMMARY:Sinigang\; with\, extras\nBEGIN:VALARM`,
     );
     expect(lines.filter((line) => line === "BEGIN:VALARM")).toHaveLength(1);
+  });
+  it("names an untitled reminder after what is to be eaten", () => {
+    const reminder = {
+      id: "abc",
+      title: "",
+      mealType: "lunch" as const,
+      startsAt: new Date("2026-12-31T04:00:00Z"),
+      repeat: "none" as const,
+      alertMinutes: null,
+      recipes: [{ name: "Pinakbet" }],
+      foods: [{ name: "Saging" }],
+    };
+    expect(reminderName(reminder)).toBe("Pinakbet, Saging");
+    expect(reminderName({ ...reminder, title: "Mama's visit" })).toBe(
+      "Mama's visit",
+    );
+    // Join the lines that were folded to fit the calendar format.
+    const lines = toCalendarFile(reminder)
+      .replace(/\r\n /g, "")
+      .split("\r\n");
+    expect(lines).toContain(String.raw`SUMMARY:Lunch: Pinakbet\, Saging`);
+    expect(lines).toContain(
+      String.raw`DESCRIPTION:To eat: Pinakbet\, Saging\nReminder from PalettePlate`,
+    );
   });
 });
 describe("month grid", () => {

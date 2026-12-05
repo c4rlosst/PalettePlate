@@ -4,12 +4,19 @@ import { Shell } from "@/components/shell";
 import { Setup } from "@/components/setup";
 import { PageTop } from "@/components/page-top";
 import { DeleteReminder, ScrollToMonth } from "@/components/calendar-tools";
+import { ReminderList } from "@/components/reminder-list";
 import { pageActor } from "@/server/page-access";
+import { listRecipes } from "@/server/data";
 import { listReminders, loggedDays } from "@/server/reminders";
 import { manilaDay } from "@/lib/rainbow";
 import { mealTitles, mealTypes } from "@/lib/meals";
 import { monthGrid, monthName, shiftMonth } from "@/lib/months";
-import { nextDay, occursOn, reminderDay, repeatLabels } from "@/lib/reminders";
+import {
+  occursOn,
+  reminderDay,
+  reminderName,
+  upcomingReminders,
+} from "@/lib/reminders";
 export const dynamic = "force-dynamic";
 
 export default async function Calendar({
@@ -32,20 +39,13 @@ export default async function Calendar({
     listReminders(actor),
     loggedDays(actor, first, today),
   ]);
+  // Pictures for the chosen recipes.
+  const cookbook = reminders.some((r) => r.recipes.length)
+    ? await listRecipes(actor)
+    : [];
   const { saved } = await searchParams;
   const fresh = reminders.find((r) => r.id === saved);
-  const upcoming = reminders
-    .map((r) => ({
-      ...r,
-      next: nextDay(reminderDay(r), r.repeat, today),
-    }))
-    .filter((r) => r.next)
-    .sort((a, b) => a.next!.localeCompare(b.next!));
-  const clock = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Manila",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  const upcoming = upcomingReminders(reminders, today);
   const short = (day: string) =>
     new Intl.DateTimeFormat("en-US", {
       timeZone: "UTC",
@@ -61,7 +61,7 @@ export default async function Calendar({
         {fresh && (
           <div className="saved-note" role="status">
             <p>
-              <strong>“{fresh.title}” is saved.</strong> To get alerted, add it
+              <strong>“{reminderName(fresh)}” is saved.</strong> To get alerted, add it
               to your phone’s calendar.
             </p>
             <a
@@ -88,30 +88,24 @@ export default async function Calendar({
         {upcoming.length > 0 && (
           <section className="upcoming" aria-labelledby="upcoming-title">
             <h2 id="upcoming-title">Coming up</h2>
-            <ul>
-              {upcoming.slice(0, 20).map((r) => (
-                <li key={r.id}>
-                  <i className={`meal-dot ${r.mealType}`} />
-                  <div>
-                    <strong>{r.title}</strong>
-                    <small>
-                      {short(r.next!)} · {clock.format(r.startsAt)}
-                      {r.repeat !== "none" &&
-                        ` · ${repeatLabels[r.repeat].toLowerCase()}`}
-                    </small>
-                  </div>
+            <ReminderList
+              reminders={upcoming.slice(0, 20)}
+              cookbook={cookbook}
+              today={today}
+              actions={(r) => (
+                <>
                   <a
                     className="icon-button"
                     href={`/api/reminders/${r.id}/ics`}
-                    aria-label={`Add ${r.title} to your phone calendar`}
+                    aria-label={`Add ${reminderName(r)} to your phone calendar`}
                     title="Add to phone calendar"
                   >
                     <CalendarPlus size={19} />
                   </a>
-                  <DeleteReminder id={r.id} title={r.title} />
-                </li>
-              ))}
-            </ul>
+                  <DeleteReminder id={r.id} title={reminderName(r)} />
+                </>
+              )}
+            />
           </section>
         )}
 

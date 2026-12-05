@@ -51,6 +51,18 @@ describe("reminder permissions", () => {
     ).rejects.toThrow("access");
     expect(state.calls.some((c) => c.sql.startsWith("delete"))).toBe(false);
   });
+  it("needs a name or something to eat", async () => {
+    await expect(
+      createReminder(alice, {
+        mealType: "dinner",
+        date: "2030-01-01",
+        time: "19:00",
+        repeat: "none",
+        alert: "10",
+      }),
+    ).rejects.toThrow("Choose something to eat");
+    expect(state.calls).toHaveLength(0);
+  });
   it("rejects past one-off times and impossible dates", async () => {
     const base = {
       title: "Sinigang",

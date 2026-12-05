@@ -1,5 +1,5 @@
 import { manilaDay, shiftDay } from "./rainbow";
-import type { MealType } from "./meals";
+import { mealTitles, type MealType } from "./meals";
 
 export const repeats = ["none", "daily", "weekly", "monthly"] as const;
 export type Repeat = (typeof repeats)[number];
@@ -24,7 +24,20 @@ export type Reminder = {
   startsAt: Date;
   repeat: Repeat;
   alertMinutes: number | null;
+  /** What was chosen to eat. */
+  recipes?: { name: string }[];
+  foods?: { name: string }[];
 };
+
+type Named = Pick<Reminder, "title" | "mealType" | "recipes" | "foods">;
+const menu = (reminder: Named) =>
+  [...(reminder.recipes ?? []), ...(reminder.foods ?? [])].map((x) => x.name);
+
+/** What to call a reminder: its own name, or else what is to be eaten. */
+export const reminderName = (reminder: Named) =>
+  reminder.title ||
+  menu(reminder).join(", ") ||
+  `${mealTitles[reminder.mealType]} reminder`;
 
 /** Does a reminder that first happens on `start` also happen on `day`? */
 export function occursOn(start: string, repeat: Repeat, day: string) {
@@ -70,6 +83,13 @@ const stamp = (date: Date) =>
 export function toCalendarFile(reminder: Reminder, now = new Date()) {
   // Manila is UTC+8 all year, so local wall time is just a fixed shift.
   const local = stamp(new Date(reminder.startsAt.getTime() + 8 * 3600000));
+  const eat = menu(reminder);
+  // On a phone's calendar the meal matters as much as the dish.
+  const summary =
+    reminder.title ||
+    (eat.length
+      ? `${mealTitles[reminder.mealType]}: ${eat.join(", ")}`
+      : reminderName(reminder));
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -88,8 +108,12 @@ export function toCalendarFile(reminder: Reminder, now = new Date()) {
     `DTSTAMP:${stamp(now)}Z`,
     `DTSTART;TZID=Asia/Manila:${local}`,
     "DURATION:PT30M",
-    `SUMMARY:${text(reminder.title)}`,
-    "DESCRIPTION:Reminder from PalettePlate",
+    `SUMMARY:${text(summary)}`,
+    `DESCRIPTION:${text(
+      [eat.length ? `To eat: ${eat.join(", ")}` : "", "Reminder from PalettePlate"]
+        .filter(Boolean)
+        .join("\n"),
+    )}`,
     ...(reminder.repeat === "none"
       ? []
       : [`RRULE:FREQ=${reminder.repeat.toUpperCase()}`]),
@@ -98,7 +122,7 @@ export function toCalendarFile(reminder: Reminder, now = new Date()) {
       : [
           "BEGIN:VALARM",
           "ACTION:DISPLAY",
-          `DESCRIPTION:${text(reminder.title)}`,
+          `DESCRIPTION:${text(summary)}`,
           `TRIGGER:-PT${reminder.alertMinutes}M`,
           "END:VALARM",
         ]),
@@ -110,3 +134,19 @@ export function toCalendarFile(reminder: Reminder, now = new Date()) {
 
 export const reminderDay = (reminder: { startsAt: Date }) =>
   manilaDay(reminder.startsAt);
+
+/** Reminders still to happen (today counts), soonest first. */
+export function upcomingReminders<T extends { startsAt: Date; repeat: Repeat }>(
+  list: T[],
+  today: string,
+) {
+  const timeOfDay = (r: T) => (r.startsAt.getTime() + 8 * 3600000) % 86400000;
+  return list
+    .flatMap((r) => {
+      const next = nextDay(reminderDay(r), r.repeat, today);
+      return next ? [{ ...r, next }] : [];
+    })
+    .sort(
+      (a, b) => a.next.localeCompare(b.next) || timeOfDay(a) - timeOfDay(b),
+    );
+}

@@ -43,6 +43,13 @@
       "when": 1796473350930,
       "tag": "0005_nut_category",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1796480861159,
+      "tag": "0006_reminder_menu",
+      "breakpoints": true
     }
   ]
 }
