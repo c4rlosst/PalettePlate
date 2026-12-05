@@ -105,7 +105,7 @@ export const foods = mysqlTable(
       "blue-purple",
       "white-brown",
     ]).notNull(),
-    category: mysqlEnum("category", ["fruit", "vegetable", "grain"]).notNull(),
+    category: mysqlEnum("category", ["fruit", "vegetable", "grain", "nut"]).notNull(),
     energyKcal: decimal("energy_kcal", { precision: 9, scale: 2 }),
     proteinG: decimal("protein_g", { precision: 9, scale: 2 }),
     fibreG: decimal("fibre_g", { precision: 9, scale: 2 }),
@@ -213,7 +213,7 @@ export const entryFoods = mysqlTable(
       "blue-purple",
       "white-brown",
     ]).notNull(),
-    category: mysqlEnum("category", ["fruit", "vegetable", "grain"]).notNull(),
+    category: mysqlEnum("category", ["fruit", "vegetable", "grain", "nut"]).notNull(),
   },
   (t) => [primaryKey({ columns: [t.entryId, t.foodId] })],
 );

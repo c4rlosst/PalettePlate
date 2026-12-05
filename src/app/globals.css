@@ -669,8 +669,8 @@ input[type="search"] {
     gap: 5px;
   }
   .kind-tabs a {
-    padding-inline: 9px;
-    font-size: 14px;
+    padding-inline: 7px;
+    font-size: 13px;
   }
   .dishes {
     grid-template-columns: repeat(2, minmax(0, 1fr));

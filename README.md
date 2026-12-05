@@ -4,9 +4,9 @@ A local-first Filipino food tracker. Next.js App Router, TypeScript, Tailwind, M
 
 ## Food sources and cleaning
 
-`scripts/seed-foods.ts` contains a small repeatable, validated transcription of food names from [DA-AMAS, October 26–November 1, 2026](https://www.da.gov.ph/wp-content/uploads/2026/11/Weekly-Average-Prices-October-26-November-1-2026.pdf). The [DA portal](https://www.da.gov.ph/price-monitoring/) states public domain unless otherwise stated; no contrary notice was found for this list when checked on November 10, 2026. No price or nutritional data is imported. Each row stores the source, rights notice, and mapping provenance.
+The food list is `scripts/foods.csv`: 241 fruits, vegetables, grains and nuts supplied by the client. [docs/food-list.md](docs/food-list.md) records how it was cleaned and which entries still need the client's answer. The list names no original reference, and each stored row says so.
 
-Cleaning trims whitespace, normalizes Unicode to NFC, validates names/categories/colors, and uses stable IDs. Rerunning preserves existing records and preferences. Filipino translations and color classifications are project annotations, not DA classifications. Red: tomato/watermelon; orange: squash/carrot/ripe papaya; yellow: ripe mango; green: bitter melon/pechay/sitaw/chayote/avocado; blue-purple: eggplant skin; white-brown: potato/garlic/banana flesh/rice. Grains are searchable but excluded from the rainbow count. This is an initial UX taxonomy, not laboratory pigment analysis. Values refer to the edible part described; cultivar and preparation differences remain a limitation. Nutritional values are null and flagged; do not invent values or scrape restricted PhilFCT data.
+`npm run db:seed` makes the database match the file: it adds new foods, updates the names, color and type of existing ones, and hides (archives) foods that are no longer listed. Nothing is deleted, so likes and past meals stay attached; past meals keep the color recorded when they were logged. To change the list, edit the CSV and keep each food's `id`. Grains and nuts are searchable but do not count toward the rainbow. Nutritional values are null and flagged; do not invent values or scrape restricted PhilFCT data.
 
 ## Database changes and backups
 

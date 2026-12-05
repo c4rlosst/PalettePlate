@@ -1,0 +1,242 @@
+﻿id,filipino_name,english_name,color,category
+ampalaya,Ampalaya,Bitter gourd,green,vegetable
+repolyo,Repolyo,Cabbage,green,vegetable
+kamote,Kamote,Sweet potato,orange,vegetable
+kamoteng-kahoy,Kamoteng kahoy,Cassava,white-brown,vegetable
+talong,Talong,Eggplant,blue-purple,vegetable
+munggo,Munggo,Mung bean,green,vegetable
+sibuyas,Sibuyas,Bulb onion,white-brown,vegetable
+sibuyas-bermuda,Sibuyas Bermuda,Bermuda onion,white-brown,vegetable
+sibuyas-na-dilaw,Sibuyas na dilaw,Yellow Granex onion,yellow,vegetable
+sibuyas-na-pula,Sibuyas na pula,Red Creole onion,red,vegetable
+sibuyas-tagalog,Sibuyas Tagalog,Red shallot,red,vegetable
+kamatis,Kamatis,Tomato,red,vegetable
+patatas,Patatas,Potato,white-brown,vegetable
+asparagus,Asparagus,Asparagus,green,vegetable
+broccoli,Broccoli,Broccoli,green,vegetable
+karot,Karot,Carrot,orange,vegetable
+koliplor,Koliplor,Cauliflower,white-brown,vegetable
+gabi,Gabi,Taro,white-brown,vegetable
+bawang,Bawang,Garlic,white-brown,vegetable
+luya,Luya,Ginger,yellow,vegetable
+upo,Upo,Bottle gourd,green,vegetable
+baguio-beans,Baguio beans,Snap beans,green,vegetable
+kangkong,Kangkong,Water spinach,green,vegetable
+letsugas,Letsugas,Lettuce,green,vegetable
+okra,Okra,Lady's finger,green,vegetable
+mani,Mani,Dry peanut,white-brown,vegetable
+pechay,Pechay,Bok Choy,green,vegetable
+pechay-baguio,Pechay Baguio,Wongbok,green,vegetable
+pechay-na-native,Pechay na native,Native pechay,green,vegetable
+labanos,Labanos,Radish,white-brown,vegetable
+kalabasa,Kalabasa,Squash,orange,vegetable
+sitaw,Sitaw,Yardlong bean,green,vegetable
+ubi,Ubi,Greater yam,blue-purple,vegetable
+paminta,Paminta,Pepper,green,vegetable
+bell-pepper,Bell pepper,Bell pepper,green,vegetable
+siling-haba,Siling haba,Finger pepper,green,vegetable
+sayote,Sayote,Chayote,green,vegetable
+leeks,Leeks,Leek,green,vegetable
+patola,Patola,Ridge gourd,green,vegetable
+alugbati,Alugbati,Malabar spinach,green,vegetable
+kintsay,Kintsay,Celery,green,vegetable
+bunga-ng-malunggay,Bunga ng malunggay,Moringa pods,green,vegetable
+beets,Beets,Beetroot,red,vegetable
+atsuete,Atsuete,Annatto,red,vegetable
+kamias,Kamias,Bilimbi,green,vegetable
+kinchay,Kinchay,Chinese celery,green,vegetable
+pandan,Pandan,Pandan leaves,green,vegetable
+parsley,Parsley,Parsley,green,vegetable
+soya,Soya,Soybeans,green,vegetable
+tanglad,Tanglad,Lemongrass,green,vegetable
+kamansi,Kamansi,Breadnut,green,vegetable
+kundol,Kundol,Wax gourd,white-brown,vegetable
+yakon,Yakon,Yacon,white-brown,vegetable
+ararut,Ararut,Arrowroot,white-brown,vegetable
+siling-labuyo,Siling labuyo,Bird's eye chili,red,vegetable
+pao-galiang,Pao Galiang,Pao Galiang,green,vegetable
+tugue,Tugue,Lesser Yam,white-brown,vegetable
+pako,Pako,Edible fern,green,vegetable
+kadios,Kadios,Pigeon pea,green,vegetable
+kentucky-beans,Kentucky beans,Kentucky beans,green,vegetable
+sitsaro,Sitsaro,Sweet peas,green,vegetable
+paminta-black-pepper,Paminta,Black pepper,white-brown,vegetable
+mustasa,Mustasa,Mustard greens,green,vegetable
+saluyot,Saluyot,Jute mallow,green,vegetable
+luyang-dilaw,Luyang dilaw,Turmeric,orange,vegetable
+paayap,Paayap,Cowpea,green,vegetable
+paayap-na-tuyo,Paayap na tuyo,Dry cowpea,white-brown,vegetable
+paayap-na-berde,Paayap na berde,Green cowpea,green,vegetable
+singkamas,Singkamas,Jicama,white-brown,vegetable
+pipino,Pipino,Cucumber,green,vegetable
+spinach,Spinach,Spinach,green,vegetable
+gisantes,Gisantes,Garden pea,green,vegetable
+kidney-beans,Kidney beans,Kidney beans,white-brown,vegetable
+pulang-kidney-beans,Pulang kidney beans,Red kidney beans,red,vegetable
+puting-kidney-beans,Puting kidney beans,White kidney beans,white-brown,vegetable
+sibuyas-mura,Sibuyas mura,Spring onion,green,vegetable
+itim-na-beans,Itim na beans,Black beans,white-brown,vegetable
+garbanzo,Garbanzo,Chickpea,yellow,vegetable
+patani,Patani,Lima bean,green,vegetable
+pulang-beans,Pulang beans,Red beans,red,vegetable
+sigarilyas,Sigarilyas,Winged bean,green,vegetable
+wonder-beans,Wonder beans,Wonder beans,green,vegetable
+bawing-sulasi,Bawing Sulasi,Bawing Sulasi,green,vegetable
+kulibangbang,Kulibangbang,Kulibangbang leaves,green,vegetable
+laurel,Laurel,Bay leaf,green,vegetable
+sugodsugod,Sugodsugod,Sugodsugod,green,vegetable
+alucon,Alucon,Birch Tree Flower,green,vegetable
+katuray,Katuray,Sesbania flower,white-brown,vegetable
+lupo,Lupo,Lupo,green,vegetable
+papait,Papait,Papait,green,vegetable
+sangig,Sangig,Sangig,green,vegetable
+talinum,Talinum,Waterleaf,green,vegetable
+watercress,Watercress,Watercress,green,vegetable
+likway,Likway,Likway,green,vegetable
+sabidokong,Sabidokong,Sabidokong,green,vegetable
+samsamping,Samsamping,Samsamping,green,vegetable
+zukini,Zukini,Zucchini,green,vegetable
+bagbagkong,Bagbagkong,Bagbagkong fruit,green,vegetable
+ballaiba,Ballaiba,Ballaiba,green,vegetable
+labanos-na-bunga,Labanos na bunga,Radish pods,green,vegetable
+camangeg,Camangeg,Camangeg,green,vegetable
+dahon-ng-bawang,Dahon ng bawang,Garlic greens,green,vegetable
+apat-apat,Apat-apat,Apat-apat,green,vegetable
+alubihod,Alubihod,Alubihod,green,vegetable
+tawri,Tawri,Tawri,green,vegetable
+kulitis,Kulitis,Amaranth greens,green,vegetable
+mais-na-mura,Mais na mura,Young corn,yellow,vegetable
+sayung-sayong,Sayung-sayong,Sayung-sayong,green,vegetable
+wansoy,Wansoy,Coriander leaves,green,vegetable
+kutsay,Kutsay,Chives,green,vegetable
+basil,Basil,Basil,green,vegetable
+chay-sim,Chay sim,Chay sim,green,vegetable
+yerba-buena,Yerba buena,Mint,green,vegetable
+agitway,Agitway,Agitway,green,vegetable
+tabon-tabon,Tabon-tabon,Tabon-tabon,green,vegetable
+chinese-malunggay,Chinese malunggay,Chinese moringa,green,vegetable
+labog,Labog,Roselle,red,vegetable
+saging-banana,Saging,Banana,yellow,fruit
+saging-bungulan,Saging Bungulan,Bungulan banana,yellow,fruit
+saging-cavendish,Saging Cavendish,Cavendish banana,yellow,fruit
+saging,Saging Lakatan,Lakatan banana,yellow,fruit
+saging-latundan,Saging Latundan,Latundan banana,yellow,fruit
+saging-saba,Saging Saba,Saba banana,yellow,fruit
+iba-pang-saging,Iba pang saging,Other banana varieties,yellow,fruit
+kalamansi,Kalamansi,Calamansi,green,fruit
+mangga-mango,Mangga,Mango,yellow,fruit
+mangga,Manggang kalabaw,Carabao mango,yellow,fruit
+mangga-piko,Mangga Piko,Piko mango,yellow,fruit
+manggang-indian,Manggang Indian,Indian mango,yellow,fruit
+pinya,Pinya,Pineapple,yellow,fruit
+abiu,Abiu,Abiu,yellow,fruit
+anonas,Anonas,Sugar apple,white-brown,fruit
+aratilis,Aratilis,Jamaican cherry,red,fruit
+ariwat,Ariwat,Ariwat,yellow,fruit
+arius,Arius,Arius,yellow,fruit
+atis,Atis,Sugar apple,white-brown,fruit
+abokado,Abukado,Avocado,green,fruit
+balimbing,Balimbing,Star fruit,yellow,fruit
+batwan,Batwan,Batwan fruit,green,fruit
+bignay,Bignay,Bignay,red,fruit
+rimas,Rimas,Breadfruit,green,fruit
+camatchili,Camatchili,Manila tamarind,red,fruit
+chesa,Chesa,Eggfruit,yellow,fruit
+chico,Chico,Sapodilla,white-brown,fruit
+dalandan,Dalandan,Dalandan orange,orange,fruit
+prutas-ng-dragon,Prutas ng dragon,Dragon fruit,red,fruit
+duhat,Duhat,Java plum,blue-purple,fruit
+durian,Durian,Durian,yellow,fruit
+golden-melon,Golden melon,Golden melon,yellow,fruit
+granada,Granada,Pomegranate,red,fruit
+ubas,Ubas,Grapes,blue-purple,fruit
+ubas-na-berde,Ubas na berde,Green grapes,green,fruit
+ubas-na-pula,Ubas na pula,Red grapes,red,fruit
+bayabas,Bayabas,Guava,green,fruit
+guapple,Guapple,Guapple,green,fruit
+bayabas-na-native,Bayabas na native,Native guava,green,fruit
+guyabano,Guyabano,Soursop,green,fruit
+hevi,Hevi,Hevi,yellow,fruit
+langka,Langka,Ripe jackfruit,yellow,fruit
+kalumpit,Kalumpit,Kalumpit fruit,red,fruit
+karamay,Karamay,Karamay,yellow,fruit
+lanzones,Lanzones,Lanzones,yellow,fruit
+limon,Limon,Lemon,yellow,fruit
+dayap,Dayap,Lime,green,fruit
+lipote,Lipote,Lipote,red,fruit
+longgan,Longgan,Longan,white-brown,fruit
+mabolo,Mabolo,Velvet apple,white-brown,fruit
+makopa,Makopa,Wax apple,red,fruit
+mandarin,Mandarin,Mandarin,orange,fruit
+mangosteen,Mangosteen,Mangosteen,blue-purple,fruit
+manguelas,Manguelas,June plum,yellow,fruit
+marang,Marang,Marang,yellow,fruit
+melon,Melon,Melon,yellow,fruit
+honeydew,Honeydew,Honeydew melon,green,fruit
+melon-na-muskmelon,Melon na muskmelon,Muskmelon,orange,fruit
+miracle-fruit,Miracle fruit,Miracle fruit,red,fruit
+moras,Moras,Mulberry,blue-purple,fruit
+dalandan-orange,Dalandán,Orange,orange,fruit
+pangi,Pangi,Pangi,yellow,fruit
+papaya,Papaya,Papaya,orange,fruit
+papayang-hawaiian,Papayang Hawaiian,Hawaiian papaya,orange,fruit
+papayang-native,Papayang Native,Native papaya,orange,fruit
+papayang-solo,Papayang Solo,Solo papaya,orange,fruit
+passion-fruit,Passion fruit,Passion fruit,yellow,fruit
+peras,Peras,Pear,green,fruit
+persimmon,Persimmon,Persimmon,orange,fruit
+suha,Suha,Pomelo,yellow,fruit
+rambutan,Rambutan,Rambutan,red,fruit
+prutas-ng-yantok,Prutas ng yantok,Rattan fruit,yellow,fruit
+sampinit,Sampinit,Wild raspberry,red,fruit
+santol,Santol,Santol,yellow,fruit
+serales,Serales,Serales fruit,red,fruit
+sineguelas,Sineguelas,Spanish plum,yellow,fruit
+kaimito,Kaimito,Star apple,blue-purple,fruit
+strawberry,Strawberry,Strawberry,red,fruit
+sampalok,Sampalok,Tamarind,white-brown,fruit
+tambis,Tambis,Water apple,red,fruit
+pakwan,Pakwan,Watermelon,red,fruit
+chico-sapote,Chico,Sapote,white-brown,fruit
+tapol,Tapol,Red Rice,red,grain
+pirurutong,Pirurutong,Black Rice,white-brown,grain
+pinawa,Pinawa,Brown Rice,white-brown,grain
+mais,Mais,Corn,yellow,grain
+dinorado,Dinorado,Jasmine Rice,white-brown,grain
+obena,Obena,Oats,white-brown,grain
+malagkit,Malagkit,Sticky Rice,white-brown,grain
+kanin,Puting bigas,White Rice,white-brown,grain
+linga,Linga,Sesame seeds,yellow,grain
+chia-seeds,Chia Seeds,Chia seeds,white-brown,grain
+sunflower-seeds,Sunflower seeds,Sunflower seeds,white-brown,grain
+buto-ng-kalabasa,Buto ng kalabasa,Pumpkin seeds,green,grain
+buto-ng-lino,Buto ng lino,Flax seeds,white-brown,grain
+pulang-munggo,Pulang munggo,Adzuki beans,red,grain
+pusi,Pusi,Black beans,white-brown,grain
+bitsuwelas,Bitsuwelas,Snap beans,green,grain
+pinto-beans,Pinto beans,Pinto beans,white-brown,grain
+fava-beans,Fava beans,Fava beans,green,grain
+garbansos,Garbansos,Chickpeas,white-brown,grain
+paayap-cowpea,Paayap,Cowpea,white-brown,grain
+bataw,Bataw,Lablab,white-brown,grain
+lentehas,Lentehas,Lentil,white-brown,grain
+patani-lima-beans,Patani,Lima beans,white-brown,grain
+couscous,Couscous,Couscous,yellow,grain
+dawa,Dawa,Millet,yellow,grain
+senteno,Senteno,Rye,white-brown,grain
+sebada,Sebada,Barley,white-brown,grain
+quinoa,Quinoa,Quinoa,white-brown,grain
+trigo,Trigo,Wheat,white-brown,grain
+almendras,Almendras,Almonds,white-brown,nut
+kasoy,Kasoy,Cashews,white-brown,nut
+walnut,Walnut,Walnuts,green,nut
+pistasyo,Pistasyo,Pistachio,green,nut
+abelyana,Abelyana,Hazelnut,white-brown,nut
+pekan,Pekan,Pecan,white-brown,nut
+macadamia,Macadamia,Macadamia nut,white-brown,nut
+pinyon,Pinyon,Pine nut,white-brown,nut
+kastanyas,Kastanyas,Chestnut,white-brown,nut
+mani-peanut,Mani,Peanut,white-brown,nut
+gisantes-green-peas,Gisantes,Green peas,green,nut
+kadyos,Kadyos,Pigeon peas,white-brown,nut
+pili,Pili,Pili nut,white-brown,nut

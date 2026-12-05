@@ -12,6 +12,7 @@ const kinds = [
   ["fruit", "Fruit"],
   ["vegetable", "Vegetables"],
   ["grain", "Grains"],
+  ["nut", "Nuts"],
 ] as const;
 
 export default async function Foods({

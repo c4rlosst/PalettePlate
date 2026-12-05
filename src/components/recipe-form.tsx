@@ -63,7 +63,9 @@ export function RecipeForm({
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter();
-  const colorFoods = foods.filter((f) => f.category !== "grain");
+  const colorFoods = foods.filter(
+    (f) => f.category === "fruit" || f.category === "vegetable",
+  );
 
   function patchSection(key: number, patch: Partial<Section>) {
     setSections((all) =>
@@ -243,7 +245,9 @@ export function RecipeForm({
                 <option value="">No color</option>
                 {colorFoods.map((f) => (
                   <option value={f.id} key={f.id}>
-                    {f.filipinoName} ({colourLabels[f.colour]})
+                    {f.filipinoName}
+                    {f.englishName !== f.filipinoName && `, ${f.englishName}`} (
+                    {colourLabels[f.colour]})
                   </option>
                 ))}
               </select>

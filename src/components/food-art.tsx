@@ -1,6 +1,24 @@
-export function FoodArt({ id }: { id: string }) {
+// Foods with their own drawing; every other food borrows the one for its kind.
+const drawn = new Set([
+  "kalabasa",
+  "talong",
+  "karot",
+  "papaya",
+  "mangga",
+  "saging",
+  "pakwan",
+  "kanin",
+  "pechay",
+  "sitaw",
+  "ampalaya",
+  "sayote",
+  "patatas",
+  "bawang",
+]);
+
+export function FoodArt({ id, category }: { id: string; category: string }) {
   let shape;
-  switch (id) {
+  switch (drawn.has(id) ? id : category) {
     case "kalabasa":
       shape = (
         <>
@@ -125,6 +143,7 @@ export function FoodArt({ id }: { id: string }) {
       );
       break;
     case "kanin":
+    case "grain":
       shape = (
         <>
           <path d="M22 43c0-25 56-25 56 0" fill="#e7e4da" />
@@ -145,6 +164,7 @@ export function FoodArt({ id }: { id: string }) {
     case "sitaw":
     case "ampalaya":
     case "sayote":
+    case "vegetable":
       shape = (
         <>
           <path
@@ -174,6 +194,28 @@ export function FoodArt({ id }: { id: string }) {
             d="m35 33 3-1m22 13 2 2m-24 7 3 0"
             stroke="#eadac4"
             strokeWidth="4"
+            strokeLinecap="round"
+          />
+        </>
+      );
+      break;
+    case "nut":
+      shape = (
+        <>
+          <path
+            d="M50 12C72 24 78 47 66 59c-9 10-23 10-32 0-12-12-6-35 16-47"
+            fill="currentColor"
+          />
+          <path
+            d="M34 59c9 10 23 10 32 0-4-9-28-9-32 0"
+            fill="#c9a277"
+          />
+          <path
+            d="M41 28q-9 11-8 22"
+            fill="none"
+            stroke="white"
+            strokeWidth="4"
+            opacity=".5"
             strokeLinecap="round"
           />
         </>

@@ -37,7 +37,7 @@ export function FoodTiles({ foods }: { foods: Food[] }) {
           >
             <div className={`dish-plate ${food.colour}`}>
               <span className="dish-well" aria-hidden="true">
-                <FoodArt id={food.id} />
+                <FoodArt id={food.id} category={food.category} />
               </span>
               <button
                 className="dish-dislike"

@@ -23,7 +23,7 @@ import {
 const foodQuery = z.object({
   search: z.string().trim().max(100).default(""),
   colour: z.enum(colours).optional(),
-  category: z.enum(["fruit", "vegetable", "grain"]).optional(),
+  category: z.enum(["fruit", "vegetable", "grain", "nut"]).optional(),
 });
 export async function browseFoods(actor: Actor | null, input: unknown) {
   requireVerified(actor);
@@ -63,7 +63,8 @@ export async function browseFoods(actor: Actor | null, input: unknown) {
       ),
     )
     .orderBy(foods.filipinoName)
-    .limit(100);
+    // Comfortably above the size of the food list, which every screen shows whole.
+    .limit(500);
 }
 export async function setPreference(actor: Actor | null, input: unknown) {
   requireVerified(actor);

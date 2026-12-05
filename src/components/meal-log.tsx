@@ -177,7 +177,7 @@ export function MealLog({
           return (
             <li key={food.id} className={chosen ? "chosen" : undefined}>
               <span className={`food-shot ${food.colour}`} aria-hidden="true">
-                <FoodArt id={food.id} />
+                <FoodArt id={food.id} category={food.category} />
               </span>
               <div className="food-words">
                 <strong>

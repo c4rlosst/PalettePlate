@@ -36,6 +36,13 @@
       "when": 1796282188618,
       "tag": "0004_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1796473350930,
+      "tag": "0005_nut_category",
+      "breakpoints": true
     }
   ]
 }

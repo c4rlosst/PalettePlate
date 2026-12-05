@@ -47,7 +47,7 @@ export default async function Home({
     .filter(
       (f) =>
         f.preference === "liked" &&
-        f.category !== "grain" &&
+        (f.category === "fruit" || f.category === "vegetable") &&
         rainbow.missing.includes(f.colour),
     )
     .slice(0, 4);

@@ -1,0 +1,2 @@
+ALTER TABLE `entry_foods` MODIFY COLUMN `category` enum('fruit','vegetable','grain','nut') NOT NULL;--> statement-breakpoint
+ALTER TABLE `foods` MODIFY COLUMN `category` enum('fruit','vegetable','grain','nut') NOT NULL;
