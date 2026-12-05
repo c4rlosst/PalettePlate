@@ -1089,6 +1089,22 @@ textarea::placeholder {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+.recipe-meal[data-meal="breakfast"] {
+  background: #fbecc4;
+  color: #77520b;
+}
+.recipe-meal[data-meal="lunch"] {
+  background: #e3ebcd;
+  color: #475720;
+}
+.recipe-meal[data-meal="dinner"] {
+  background: #dfe4f4;
+  color: var(--primary-deep);
+}
+.recipe-meal[data-meal="snack"] {
+  background: #f8ded8;
+  color: var(--brick-deep);
+}
 .recipe-meta {
   display: flex;
   align-items: center;

@@ -34,7 +34,9 @@ export default async function Recipes() {
         <div className="recipe-grid">
           {list.map((r) => (
             <Link href={`/recipes/${r.id}`} className="recipe-card" key={r.id}>
-              <span className="recipe-meal">{r.mealType}</span>
+              <span className="recipe-meal" data-meal={r.mealType}>
+                {r.mealType}
+              </span>
               <h2>{r.name}</h2>
               {r.description && <p>{r.description}</p>}
               <div className="recipe-meta">
