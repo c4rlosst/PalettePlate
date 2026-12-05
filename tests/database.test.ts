@@ -10,6 +10,8 @@ import {
   setPreference,
   saveProfile,
   getProfile,
+  createRecipe,
+  deleteRecipe,
 } from "../src/server/data";
 import { manilaDay } from "../src/lib/rainbow";
 const enabled = process.env.RUN_DB_TESTS === "1";
@@ -94,6 +96,39 @@ describe.skipIf(!enabled)("real MySQL account isolation", () => {
       .where(eq(user.id, alice.id));
     expect(stored.role).toBe("user");
     expect(stored.name).toBe("Updated test");
+  });
+  it("logs a recipe as the foods its ingredients are linked to", async () => {
+    const cook = { ...bob, role: "admin" };
+    const line = (item: string, foodId: string) => ({ item, foodId });
+    const recipeId = await createRecipe(cook, {
+      name: "Isolation soup",
+      mealType: "dinner",
+      sections: [{ items: [line("squash", "kalabasa"), line("salt", "")] }],
+    });
+    const bare = await createRecipe(cook, {
+      name: "Isolation broth",
+      mealType: "dinner",
+      sections: [{ items: [line("water", "")] }],
+    });
+    const now = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 16);
+    const meal = { mealType: "dinner", localTime: now };
+    await expect(logMeal(bob, meal)).rejects.toThrow("at least one food");
+    await expect(logMeal(bob, { ...meal, recipeIds: [bare] })).rejects.toThrow(
+      "linked to a color",
+    );
+    const id = await logMeal(bob, {
+      ...meal,
+      foodIds: ["kalabasa", "kamatis"],
+      recipeIds: [recipeId],
+    });
+    const rows = (await dailyEntries(bob, manilaDay())).filter(
+      (r) => r.id === id,
+    );
+    expect(rows.map((r) => r.foodId).sort()).toEqual(["kalabasa", "kamatis"]);
+    expect(rows[0].recipes).toEqual(["Isolation soup"]);
+    await deleteEntry(bob, id);
+    await deleteRecipe(cook, recipeId);
+    await deleteRecipe(cook, bare);
   });
   it("keeps all imported nutritional values null and flagged", async () => {
     const data = await getDb().select().from(foods);

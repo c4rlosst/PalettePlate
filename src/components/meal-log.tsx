@@ -11,21 +11,35 @@ import {
   type Colour,
 } from "@/lib/rainbow";
 import type { MealType } from "@/lib/meals";
-import { FoodArt } from "./food-art";
+import { FoodArt, RecipeArt } from "./food-art";
 import { Doodle } from "./doodle";
 import { MealChecks } from "./meal-checks";
 
 type Food = Awaited<ReturnType<typeof browseFoods>>[number];
 type Preference = Food["preference"];
+type Recipe = { id: string; name: string; colours: Colour[] };
+
+const kinds = [
+  ["fruit", "Fruits"],
+  ["vegetable", "Vegetables"],
+  ["grain", "Grains"],
+  ["nut", "Nuts"],
+  ["recipe", "Recipes"],
+] as const;
+type Kind = (typeof kinds)[number][0];
+
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function MealLog({
   foods,
+  recipes,
   initialFood,
   initialType,
   startAt,
   now,
 }: {
   foods: Food[];
+  recipes: Recipe[];
   initialFood?: string;
   initialType: MealType;
   /** Philippine wall time, YYYY-MM-DDTHH:mm */
@@ -40,6 +54,8 @@ export function MealLog({
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<"all" | "liked">("all");
   const [colour, setColour] = useState<Colour | "">("");
+  const [kind, setKind] = useState<Kind | "">("");
+  const [cooked, setCooked] = useState<string[]>([]);
   const [filtering, setFiltering] = useState(false);
   const [preferred, setPreferred] = useState<Record<string, Preference>>({});
   const [message, setMessage] = useState("");
@@ -53,8 +69,21 @@ export function MealLog({
     (f) =>
       `${f.filipinoName} ${f.englishName}`.toLowerCase().includes(words) &&
       (tab === "all" || preferenceOf(f) === "liked") &&
-      (!colour || f.colour === colour),
+      (!colour || f.colour === colour) &&
+      (!kind || f.category === kind),
   );
+  const cookbook = kind === "recipe";
+  const shownRecipes = recipes.filter(
+    (r) =>
+      r.name.toLowerCase().includes(words) &&
+      (!colour || r.colours.includes(colour)),
+  );
+  const onPlate = [
+    selected.length ? count(selected.length, "food") : "",
+    cooked.length ? count(cooked.length, "recipe") : "",
+  ]
+    .filter(Boolean)
+    .join(" and ");
 
   function prefer(food: Food, choice: "liked" | "disliked") {
     const before = preferenceOf(food);
@@ -84,6 +113,7 @@ export function MealLog({
             mealType,
             localTime: when,
             foodIds: selected,
+            recipeIds: cooked,
           });
           if (!result.ok) {
             setMessage(result.message);
@@ -113,7 +143,7 @@ export function MealLog({
         <button
           type="button"
           className="filter-button"
-          aria-label="Filter by color"
+          aria-label="Filter by color and type"
           aria-expanded={filtering}
           onClick={() => setFiltering((open) => !open)}
         >
@@ -133,6 +163,24 @@ export function MealLog({
         />
       </div>
       {filtering && (
+        <div
+          className="colour-filter kind-filter"
+          role="group"
+          aria-label="Food types"
+        >
+          {kinds.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={kind === value}
+              onClick={() => setKind((old) => (old === value ? "" : value))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {filtering && (
         <div className="colour-filter" role="group" aria-label="Food colors">
           {colours.map((c) => (
             <button
@@ -147,31 +195,71 @@ export function MealLog({
           ))}
         </div>
       )}
-      <div className="food-tabs" role="group" aria-label="Which foods">
-        <button
-          type="button"
-          className="tab-all"
-          aria-pressed={tab === "all"}
-          onClick={() => setTab("all")}
-        >
-          All
-        </button>
-        <button
-          type="button"
-          className="tab-liked"
-          aria-pressed={tab === "liked"}
-          onClick={() => setTab("liked")}
-        >
-          Liked
-        </button>
-      </div>
+      {!cookbook && (
+        <div className="food-tabs" role="group" aria-label="Which foods">
+          <button
+            type="button"
+            className="tab-all"
+            aria-pressed={tab === "all"}
+            onClick={() => setTab("all")}
+          >
+            All
+          </button>
+          <button
+            type="button"
+            className="tab-liked"
+            aria-pressed={tab === "liked"}
+            onClick={() => setTab("liked")}
+          >
+            Liked
+          </button>
+        </div>
+      )}
 
       <div className="food-columns" aria-hidden="true">
-        <span>Foods</span>
+        <span>{cookbook ? "Recipes" : "Foods"}</span>
         <span>Description</span>
       </div>
       <ul className="food-list">
-        {shown.map((food) => {
+        {cookbook &&
+          shownRecipes.map((recipe) => {
+            const chosen = cooked.includes(recipe.id);
+            return (
+              <li key={recipe.id} className={chosen ? "chosen" : undefined}>
+                <span
+                  className={`food-shot ${recipe.colours[0] ?? "white-brown"}`}
+                  aria-hidden="true"
+                >
+                  <RecipeArt />
+                </span>
+                <div className="food-words">
+                  <strong>{recipe.name}</strong>
+                  <span>
+                    {recipe.colours.length
+                      ? recipe.colours.map((c) => colourShort[c]).join(", ")
+                      : "No colors linked yet, so it can’t be logged"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="food-add"
+                  disabled={!recipe.colours.length}
+                  aria-pressed={chosen}
+                  aria-label={`${chosen ? "Remove" : "Add"} ${recipe.name}`}
+                  onClick={() =>
+                    setCooked((old) =>
+                      chosen
+                        ? old.filter((x) => x !== recipe.id)
+                        : [...old, recipe.id],
+                    )
+                  }
+                >
+                  <Doodle name={chosen ? "check" : "plus"} size={30} />
+                </button>
+              </li>
+            );
+          })}
+        {(cookbook ? [] : shown).map((food) => {
           const chosen = selected.includes(food.id);
           const preference = preferenceOf(food);
           return (
@@ -237,22 +325,27 @@ export function MealLog({
           );
         })}
       </ul>
-      {!shown.length && (
+      {!cookbook && !shown.length && (
         <p className="food-none">
-          {tab === "liked" && !words && !colour
+          {tab === "liked" && !words && !colour && !kind
             ? "Tap the heart on a food and it will show up here."
             : "No foods match that."}
+        </p>
+      )}
+      {cookbook && !shownRecipes.length && (
+        <p className="food-none">
+          {recipes.length
+            ? "No recipes match that."
+            : "There are no recipes in the cookbook yet."}
         </p>
       )}
 
       <div className="action-bar">
         <p role="status">
           {message ||
-            (selected.length
-              ? `${selected.length} ${selected.length === 1 ? "food" : "foods"} on your plate`
-              : "Add at least one food")}
+            (onPlate ? `${onPlate} on your plate` : "Add at least one food")}
         </p>
-        <button className="big-button" disabled={saving || !selected.length}>
+        <button className="big-button" disabled={saving || !onPlate}>
           {saving ? "Saving…" : "Yum!"}
         </button>
       </div>

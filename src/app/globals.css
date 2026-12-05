@@ -2989,6 +2989,15 @@ main:not(.auth-page):not(.error-page):has(.profile-form) {
   font-size: 13px;
   font-weight: 700;
 }
+@media (max-width: 760px) {
+  /* All five types on one row. */
+  .colour-filter.kind-filter button {
+    padding-inline: 7px;
+  }
+}
+.food-add:disabled {
+  opacity: 0.35;
+}
 .colour-filter button[aria-pressed="true"] {
   border-color: var(--plate-brown);
   background: var(--sun-soft);

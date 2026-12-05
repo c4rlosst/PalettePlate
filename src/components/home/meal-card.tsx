@@ -35,7 +35,12 @@ export function MealCard({
         </span>
       </Link>
     );
-  const names = [...new Set(mine.map((r) => r.filipinoName))];
+  const names = [
+    ...new Set([
+      ...mine.flatMap((r) => r.recipes),
+      ...mine.map((r) => r.filipinoName),
+    ]),
+  ];
   const dots = [...new Set(mine.map((r) => r.colour))];
   const entries = [...new Set(mine.map((r) => r.id))]
     .map((id) => mine.filter((r) => r.id === id))
@@ -64,6 +69,11 @@ export function MealCard({
             <div>
               <time>{clock.format(entry[0].eatenAt)}</time>
               <ul>
+                {entry[0].recipes.map((name) => (
+                  <li key={`recipe-${name}`}>
+                    <strong>{name}</strong> <small>Recipe</small>
+                  </li>
+                ))}
                 {entry.map((food) => (
                   <li key={food.foodId}>
                     <i className={`mini-dot ${food.colour}`} />

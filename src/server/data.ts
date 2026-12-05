@@ -102,18 +102,22 @@ export async function setPreference(actor: Actor | null, input: unknown) {
     })
     .onDuplicateKeyUpdate({ set: { preference: data.preference } });
 }
-const entryInput = z.object({
-  mealType: z.enum(mealTypes),
-  localTime: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
-  foodIds: z
-    .array(z.string().min(1).max(36))
-    .min(1, "Choose at least one food.")
-    .max(50),
-});
+const entryInput = z
+  .object({
+    mealType: z.enum(mealTypes),
+    localTime: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
+    foodIds: z.array(z.string().min(1).max(36)).max(50).default([]),
+    recipeIds: z.array(z.string().uuid()).max(10).default([]),
+  })
+  .refine(
+    (data) => data.foodIds.length + data.recipeIds.length > 0,
+    "Choose at least one food.",
+  );
 export async function logMeal(actor: Actor | null, input: unknown) {
   requireVerified(actor);
   const data = entryInput.parse(input);
   const ids = [...new Set(data.foodIds)];
+  const recipeIds = [...new Set(data.recipeIds)];
   const eatenAt = new Date(`${data.localTime}:00+08:00`);
   if (
     !Number.isFinite(eatenAt.getTime()) ||
@@ -124,25 +128,47 @@ export async function logMeal(actor: Actor | null, input: unknown) {
   const db = getDb();
   const id = crypto.randomUUID();
   await db.transaction(async (tx) => {
-    const selected = await tx
-      .select()
-      .from(foods)
-      .where(and(inArray(foods.id, ids), eq(foods.archived, false)));
+    const selected = ids.length
+      ? await tx
+          .select()
+          .from(foods)
+          .where(and(inArray(foods.id, ids), eq(foods.archived, false)))
+      : [];
     if (selected.length !== ids.length)
       throw new Error("Some foods are unavailable. Refresh and choose again.");
+    // A recipe counts as the foods its ingredients are linked to.
+    const linked = recipeIds.length
+      ? await tx
+          .select({
+            recipeId: recipeIngredients.recipeId,
+            id: foods.id,
+            colour: foods.colour,
+            category: foods.category,
+          })
+          .from(recipeIngredients)
+          .innerJoin(foods, eq(foods.id, recipeIngredients.foodId))
+          .where(inArray(recipeIngredients.recipeId, recipeIds))
+      : [];
+    if (recipeIds.some((r) => !linked.some((l) => l.recipeId === r)))
+      throw new Error(
+        "A chosen recipe is gone or has no ingredient linked to a color. Refresh and choose again.",
+      );
+    const eaten = new Map([...selected, ...linked].map((f) => [f.id, f]));
     await tx
       .insert(entries)
       .values({ id, userId: actor.id, mealType: data.mealType, eatenAt });
-    await tx
-      .insert(entryFoods)
-      .values(
-        selected.map((f) => ({
-          entryId: id,
-          foodId: f.id,
-          colour: f.colour,
-          category: f.category,
-        })),
-      );
+    await tx.insert(entryFoods).values(
+      [...eaten.values()].map((f) => ({
+        entryId: id,
+        foodId: f.id,
+        colour: f.colour,
+        category: f.category,
+      })),
+    );
+    if (recipeIds.length)
+      await tx
+        .insert(entryRecipes)
+        .values(recipeIds.map((recipeId) => ({ entryId: id, recipeId })));
   });
   return id;
 }
@@ -153,7 +179,8 @@ export async function dailyEntries(actor: Actor | null, input: unknown) {
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .parse(input);
   const { start, end } = dayBounds(day);
-  return getDb()
+  const db = getDb();
+  const rows = await db
     .select({
       id: entries.id,
       mealType: entries.mealType,
@@ -175,6 +202,16 @@ export async function dailyEntries(actor: Actor | null, input: unknown) {
       ),
     )
     .orderBy(desc(entries.eatenAt));
+  if (!rows.length) return [];
+  const cooked = await db
+    .select({ entryId: entryRecipes.entryId, name: recipes.name })
+    .from(entryRecipes)
+    .innerJoin(recipes, eq(recipes.id, entryRecipes.recipeId))
+    .where(inArray(entryRecipes.entryId, [...new Set(rows.map((r) => r.id))]));
+  return rows.map((row) => ({
+    ...row,
+    recipes: cooked.filter((c) => c.entryId === row.id).map((c) => c.name),
+  }));
 }
 export async function deleteEntry(actor: Actor | null, input: unknown) {
   requireVerified(actor);

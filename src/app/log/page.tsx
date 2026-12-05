@@ -3,7 +3,7 @@ import { Setup } from "@/components/setup";
 import { MealLog } from "@/components/meal-log";
 import { PageTop } from "@/components/page-top";
 import { pageActor } from "@/server/page-access";
-import { browseFoods } from "@/server/data";
+import { browseFoods, listRecipes } from "@/server/data";
 import { manilaDay, pickDay } from "@/lib/rainbow";
 import { asMealType, mealForHour, usualTimes } from "@/lib/meals";
 export const dynamic = "force-dynamic";
@@ -19,7 +19,10 @@ export default async function Log({
         <Setup />
       </Shell>
     );
-  const foods = await browseFoods(actor, {});
+  const [foods, recipes] = await Promise.all([
+    browseFoods(actor, {}),
+    listRecipes(actor),
+  ]);
   const params = await searchParams;
   const now = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Manila",
@@ -51,6 +54,11 @@ export default async function Log({
           <MealLog
             key={`${day}-${mealType}`}
             foods={foods}
+            recipes={recipes.map(({ id, name, colours }) => ({
+              id,
+              name,
+              colours,
+            }))}
             initialFood={params.food}
             initialType={mealType}
             startAt={earlier ? `${day}T${usualTimes[mealType]}` : now}

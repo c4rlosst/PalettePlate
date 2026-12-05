@@ -1,5 +1,10 @@
-// Foods with their own drawing; every other food borrows the one for its kind.
-const drawn = new Set([
+import { fruits } from "./food-icons/fruits";
+import { greens } from "./food-icons/greens";
+import { seeds } from "./food-icons/seeds";
+import { vegetables } from "./food-icons/vegetables";
+
+/** Drawn in the switch below. */
+export const ownCase = [
   "kalabasa",
   "talong",
   "karot",
@@ -8,17 +13,22 @@ const drawn = new Set([
   "saging",
   "pakwan",
   "kanin",
-  "pechay",
-  "sitaw",
-  "ampalaya",
-  "sayote",
-  "patatas",
-  "bawang",
-]);
+];
 
+export const drawings: Record<string, React.ReactNode> = {
+  ...vegetables,
+  ...greens,
+  ...fruits,
+  ...seeds,
+};
+
+/**
+ * The picture for a food. Most have an entry in `drawings`; a few are drawn
+ * here, and a food added later borrows the picture for its kind.
+ */
 export function FoodArt({ id, category }: { id: string; category: string }) {
   let shape;
-  switch (drawn.has(id) ? id : category) {
+  switch (id in drawings || ownCase.includes(id) ? id : category) {
     case "kalabasa":
       shape = (
         <>
@@ -160,10 +170,6 @@ export function FoodArt({ id, category }: { id: string; category: string }) {
         </>
       );
       break;
-    case "pechay":
-    case "sitaw":
-    case "ampalaya":
-    case "sayote":
     case "vegetable":
       shape = (
         <>
@@ -176,24 +182,6 @@ export function FoodArt({ id, category }: { id: string; category: string }) {
             stroke="#b0c598"
             strokeWidth="3"
             fill="none"
-            strokeLinecap="round"
-          />
-        </>
-      );
-      break;
-    case "patatas":
-    case "bawang":
-      shape = (
-        <>
-          <path
-            d="M29 27C39 9 68 17 75 38c9 24-14 30-35 25C16 59 19 43 29 27"
-            fill="currentColor"
-            opacity=".75"
-          />
-          <path
-            d="m35 33 3-1m22 13 2 2m-24 7 3 0"
-            stroke="#eadac4"
-            strokeWidth="4"
             strokeLinecap="round"
           />
         </>
@@ -256,7 +244,32 @@ export function FoodArt({ id, category }: { id: string; category: string }) {
         fill="currentColor"
         opacity=".08"
       />
-      {shape}
+      {drawings[id] ?? shape}
+    </svg>
+  );
+}
+
+/** A covered pot, the picture for a recipe. */
+export function RecipeArt() {
+  return (
+    <svg viewBox="0 0 100 80" aria-hidden="true">
+      <ellipse cx="50" cy="71" rx="28" ry="3" fill="currentColor" opacity=".1" />
+      <path d="M24 38h52v17c0 9-8 14-26 14s-26-5-26-14z" fill="currentColor" />
+      <path d="M20 38c2-11 15-16 30-16s28 5 30 16z" fill="currentColor" />
+      <path
+        d="M24 38h52M24 47h-9M76 47h9M43 18h14"
+        stroke="#5f3d26"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M32 46q0 12 8 16"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="4"
+        opacity=".45"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
