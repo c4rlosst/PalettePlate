@@ -12,6 +12,7 @@ import { BookOpen, ImagePlus, MessageCircle, Trash2, X } from "lucide-react";
 import { Doodle } from "@/components/doodle";
 import { Avatar } from "@/components/avatar";
 import { Photo } from "@/components/photo";
+import { RecipePicker } from "@/components/recipe-picker";
 import { UploadStatus, type UploadStep } from "@/components/upload-status";
 import { uploadPhoto } from "@/lib/upload-photo";
 import {
@@ -159,19 +160,12 @@ export function PostComposer({
         onChange={(e) => setCaption(e.target.value)}
       />
       <div className="composer-row">
-        <select
-          aria-label="Cookbook recipe"
+        <RecipePicker
+          recipes={recipes}
           value={recipeId}
           disabled={pending}
-          onChange={(e) => setRecipeId(e.target.value)}
-        >
-          <option value="">No recipe</option>
-          {recipes.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
-        </select>
+          onChange={setRecipeId}
+        />
         <button className="button" disabled={pending || !file}>
           {pending && <span className="spinner" aria-hidden="true" />}
           {pending ? "Posting…" : "Post"}
