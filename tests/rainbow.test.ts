@@ -33,14 +33,16 @@ describe("rainbow day", () => {
       ]).complete,
     ).toBe(true);
   });
-  it("does not count repeated colours or grains", () => {
+  it("counts grains and nuts but not repeated colours", () => {
     const result = rainbowDay([
       food("green"),
       food("green", "fruit"),
       food("yellow", "grain"),
+      food("white-brown", "nut"),
     ]);
-    expect(result.count).toBe(1);
-    expect(result.missing).toContain("yellow");
+    expect(result.count).toBe(3);
+    expect(result.eaten).toEqual(["green", "yellow", "white-brown"]);
+    expect(result.missing).not.toContain("yellow");
   });
   it("handles an empty day and every colour", () => {
     expect(rainbowDay([]).count).toBe(0);

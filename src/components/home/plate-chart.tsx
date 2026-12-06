@@ -102,7 +102,7 @@ export function PlateChart({
               ? `${rainbowCount} rainbow colors. Goal reached!`
               : `${rainbowCount} of 4 rainbow colors`}
             <small>
-              Fruits and vegetables count; rice, grains and nuts don&apos;t.
+              Fruits, vegetables, rice, grains and nuts all count.
             </small>
           </p>
         </div>

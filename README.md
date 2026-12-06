@@ -6,7 +6,7 @@ A local-first Filipino food tracker. Next.js App Router, TypeScript, Tailwind, M
 
 The food list is `scripts/foods.csv`: 241 fruits, vegetables, grains and nuts supplied by the client. [docs/food-list.md](docs/food-list.md) records how it was cleaned and which entries still need the client's answer. The list names no original reference, and each stored row says so.
 
-`npm run db:seed` makes the database match the file: it adds new foods, updates the names, color and type of existing ones, and hides (archives) foods that are no longer listed. Nothing is deleted, so likes and past meals stay attached; past meals keep the color recorded when they were logged. To change the list, edit the CSV and keep each food's `id`. Grains and nuts are searchable but do not count toward the rainbow. Nutritional values are empty because they are unknown; do not invent values or scrape restricted PhilFCT data.
+`npm run db:seed` makes the database match the file: it adds new foods, updates the names, color and type of existing ones, and hides (archives) foods that are no longer listed. Nothing is deleted, so likes and past meals stay attached; past meals keep the color recorded when they were logged. To change the list, edit the CSV and keep each food's `id`. Every food counts toward the rainbow, grains and nuts included. Nutritional values are empty because they are unknown; do not invent values or scrape restricted PhilFCT data.
 
 ## Database changes and backups
 
@@ -26,7 +26,7 @@ This is not the entire MVP. A moderation queue and full Tagalog copy remain unfi
 
 **Starter recipes.** `npm run db:seed-recipes` adds 38 Filipino recipes to the cookbook. Their source and how ingredients are linked to foods are described in [docs/recipe-list.md](docs/recipe-list.md).
 
-**Home screen and drawings.** Home shows a plate divided by the colors eaten on the chosen day, a date strip and calendar for earlier days (`/?day=YYYY-MM-DD`), and one card per meal. The hand-drawn icons are in `public/icons/` and are used through `src/components/doodle.tsx`; the chef icon there is a temporary stand-in.
+**Home screen and drawings.** Home shows a plate divided by the colors eaten on the chosen day, a date strip and calendar for earlier days (`/?day=YYYY-MM-DD`), and one card per meal. The hand-drawn icons are in `public/icons/` and are used through `src/components/doodle.tsx`.
 
 **Calendar and reminders.** `/calendar` shows logged days and upcoming reminders; `/calendar/remind` sets one for a meal, optionally repeating, with the recipes (up to 10) and single foods (up to 20) to eat then. A reminder needs at least one of those or a name of its own. Today's view on Home lists the next three. Reminders are private to their owner. The app sends no notifications itself: each reminder downloads as a calendar file, and the phone's own calendar does the alerting, so deleting a reminder here does not remove a copy already added to the phone. Migrations `0004_reminders` (the `reminders` table and the "Others" meal type) and `0006_reminder_menu` (the chosen recipes and foods) must be applied to a database before this code runs against it.
 

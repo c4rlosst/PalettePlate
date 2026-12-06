@@ -59,10 +59,7 @@ export default async function Home({
   const rainbow = rainbowDay(rows);
   const suggestions = liked
     .filter(
-      (f) =>
-        f.preference === "liked" &&
-        (f.category === "fruit" || f.category === "vegetable") &&
-        rainbow.missing.includes(f.colour),
+      (f) => f.preference === "liked" && rainbow.missing.includes(f.colour),
     )
     .slice(0, 4);
   const upcoming = upcomingReminders(reminders, today);

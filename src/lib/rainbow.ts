@@ -25,13 +25,8 @@ export const colourShort: Record<Colour, string> = {
   "white-brown": "Brown",
 };
 export function rainbowDay(foods: { colour: Colour; category: string }[]) {
-  const eaten = [
-    ...new Set(
-      foods
-        .filter((f) => f.category === "fruit" || f.category === "vegetable")
-        .map((f) => f.colour),
-    ),
-  ];
+  // Every food counts toward the rainbow, grains and nuts included.
+  const eaten = [...new Set(foods.map((f) => f.colour))];
   return {
     eaten,
     missing: colours.filter((c) => !eaten.includes(c)),

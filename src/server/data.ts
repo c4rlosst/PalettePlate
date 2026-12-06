@@ -454,12 +454,7 @@ export async function listRecipes(actor: Actor | null) {
       ingredientCount: own.length,
       colours: [
         ...new Set(
-          own
-            .filter(
-              (l) =>
-                l.colour && (l.category === "fruit" || l.category === "vegetable"),
-            )
-            .map((l) => l.colour!),
+          own.filter((l) => l.colour).map((l) => l.colour!),
         ),
       ],
     };
