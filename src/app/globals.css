@@ -751,6 +751,8 @@ input[type="search"] {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  /* Clip, not hidden: the big blue circle must never make the card scrollable. */
+  overflow: clip;
   width: 100%;
   max-width: 460px;
   background: white;
@@ -773,17 +775,32 @@ input[type="search"] {
   --ring: var(--sun);
   --outline: var(--sun);
 }
-/* A great blue circle, waiting off the top corner to slide in. */
+/*
+ * A great blue circle, waiting off the top corner to slide in. It moves with a
+ * transform rather than a clip-path: browsers could leave a clipped transition
+ * half painted until the pointer moved over it. The wide stops let the card see
+ * the whole gradient through the middle of the big circle.
+ */
 .auth-wash {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 30%;
   z-index: -1;
-  background: linear-gradient(-45deg, var(--primary-deep), var(--primary));
-  clip-path: circle(720px at calc(100% + 730px) -160px);
-  transition: clip-path var(--sweep);
+  width: 1440px;
+  height: 1440px;
+  margin: -720px 0 0 -720px;
+  border-radius: 50%;
+  background: linear-gradient(
+    -45deg,
+    var(--primary-deep) 34%,
+    var(--primary) 65%
+  );
+  transform: translate(960px, -300px);
+  transition: transform var(--sweep);
+  will-change: transform;
 }
 .auth-card.blue .auth-wash {
-  clip-path: circle(720px at 50% 30%);
+  transform: none;
 }
 .auth-card :focus-visible {
   outline-color: var(--outline);
