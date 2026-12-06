@@ -5,7 +5,9 @@ export type DoodleName =
   | "broken-heart"
   | "broken-heart-filled"
   | "calendar"
+  | "camera"
   | "check"
+  | "chef"
   | "gingerbread"
   | "heart"
   | "heart-filled"
@@ -143,42 +145,10 @@ export function UtensilsDoodle({
 
 /** The Feed's icon: a camera, for the photos of what people cooked. */
 export function CameraDoodle({ size = 24 }: { size?: number }) {
-  const body =
-    "M10 13.8C19 13 32 13.2 39 13.8C42.2 14.2 43.4 16 43.6 19C44 25 43.9 30 43.4 35C43.1 38 41.5 39.5 38.5 39.7C29 40.4 18 40.2 9.6 39.7C6.6 39.5 4.9 38 4.6 35C4.1 29 4.2 24 4.6 19C4.9 16 6.8 14.1 10 13.8Z";
-  const lens =
-    "M24 18.8C19.4 19 16.2 22.4 16.3 26.8C16.4 31.2 19.8 34.4 24.2 34.3C28.6 34.2 31.9 30.8 31.7 26.4C31.5 22 28.2 18.7 24 18.8Z";
-  return (
-    <Brushed size={size} className="">
-      <path d={body} fill="#fdfaf2" stroke="none" />
-      {brush(body, 2.4)}
-      {brush("M16 13.4C17 11.6 17.8 9.6 19.4 8.6C22.4 8.2 26 8.3 28.8 8.6C30.4 9.8 31 11.8 32 13.4", 2.2)}
-      <circle cx="24" cy="26.6" r="4" fill="#7f97bd" stroke="none" />
-      {brush(lens, 2.1)}
-      <path d="M35.4 19.8h3.6" stroke="#b92d49" strokeWidth="2.8" />
-    </Brushed>
-  );
+  return <Doodle name="camera" size={size} />;
 }
 
-/** Temporary stand-in until the group draws a chef: same ink, same doubled strokes. */
+/** The Recipes icon: the group's drawing of a chef's hat. */
 export function ChefDoodle({ size = 24 }: { size?: number }) {
-  const hat =
-    "M13 29c-6-1-8-12 1-14 1-8 12-10 15-3 8-5 17 4 11 11-1 3-3 5-6 5l-1 12H15Z";
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="#443e3a"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="doodle"
-    >
-      <path d={hat} fill="#fdfaf2" strokeWidth="2.8" />
-      <path d={hat} strokeWidth="1" transform="translate(1.2 1)" />
-      <path d="M17 35h14" stroke="#b92d49" strokeWidth="2.6" />
-      <path d="M19 23v6M27 22v7" strokeWidth="1.8" />
-    </svg>
-  );
+  return <Doodle name="chef" size={size} />;
 }
